@@ -38,6 +38,7 @@ A ChatGPT-style chatbot with a working chat interface, typing indicator, streami
 ### Banking Management System
 Menu-driven banking system with account management, deposits and withdrawals, interest calculation, and file handling.
 *Java, OOP*
+👉 Code: [banking-management-system/](banking-management-system/) — run with `javac Main.java && java Main`
 
 ## Education
 

@@ -1,0 +1,10 @@
+# Compiled Java classes
+*.class
+
+# Data file created at runtime (contains account data)
+accounts.txt
+
+# Editor / OS files
+.idea/
+*.iml
+.DS_Store
