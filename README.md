@@ -19,7 +19,7 @@ B.Tech Computer Science Engineering graduate (2022–2026) from Galgotias Univer
 
 ## Skills
 
-**Languages:** C, C++ (OOP), Java, Python
+**Languages:** C, Java, Python
 **Web:** HTML, CSS, Bootstrap, JavaScript, REST APIs
 **Databases:** SQL, MySQL, Oracle SQL (Certified)
 **Tools & Design:** Git, GitHub, Gen AI, Figma, UI/UX Design
@@ -37,7 +37,7 @@ A ChatGPT-style chatbot with a working chat interface, typing indicator, streami
 
 ### Banking Management System
 Menu-driven banking system with account management, deposits and withdrawals, interest calculation, and file handling.
-*C++, OOP*
+*Java, OOP*
 
 ## Education
 
