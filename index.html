@@ -744,7 +744,7 @@ var PROJECTS = [
 
 var SKILLS = [
   { group: "Languages", blurb: "The core languages I write code in — from web scripting to systems programming.",
-    items: ["JavaScript","Java","C","Python (Basic)","C++ (OOP)"],
+    items: ["JavaScript","Java","C","Python (Basic)"],
     used: "JavaScript powers <b>Handy Hire</b> and <b>ChatX</b>; Java with OOP runs the <b>Banking Management System</b>." },
   { group: "Web & Frameworks", blurb: "Building responsive, real-world web interfaces and connecting them to services.",
     items: ["HTML/CSS","REST APIs","Bootstrap"],
@@ -767,7 +767,7 @@ function esc(s){
 
 /* ================= marquee ================= */
 (function(){
-  var words = ["JavaScript","HTML/CSS","Java","Python","MySQL","REST APIs","Bootstrap","Git/GitHub","Figma","Gen AI","UI/UX","C++"];
+  var words = ["JavaScript","HTML/CSS","Java","Python","MySQL","REST APIs","Bootstrap","Git/GitHub","Figma","Gen AI","UI/UX","C"];
   var half = words.map(function(w){ return "<span>" + esc(w) + "</span>"; }).join("");
   document.getElementById("marqueeTrack").innerHTML = half + half;
 })();
@@ -938,7 +938,7 @@ function answer(q){
   if (has("git","github")) return "Yes — Git/GitHub is in his toolkit. See github.com/SupritX/suprit-protfolio.";
   if (has("api","ai","gen ai")) return "Yes — REST APIs and Gen AI are in his skill set. ChatX integrates AI APIs for real-time responses, and Handy Hire uses AI-based recommendations.";
   if (has("react","angular","vue","node","django","mongodb","docker","aws","typescript","flutter","php","tailwind","android"))
-    return "That's not on his resume yet. His current stack is HTML/CSS, JavaScript, Java, Python (basic), C/C++, SQL/MySQL, REST APIs and Bootstrap — and he's a fast learner who's eager to pick up new tools on the job.";
+    return "That's not on his resume yet. His current stack is HTML/CSS, JavaScript, Java, Python (basic), C, SQL/MySQL, REST APIs and Bootstrap — and he's a fast learner who's eager to pick up new tools on the job.";
   if (has("education","study","studied","college","university","degree","b.tech","btech","graduate","school","qualification","cgpa","marks","score"))
     return "Suprit completed his B.Tech in Computer Science Engineering from Galgotias University, Noida (2022–2026) with a 6.9 CGPA.\n\nBefore that: Intermediate in Science from Blossom Senior Secondary School, Gorakhpur (2018–2020), scoring 74.6%.";
   if (has("achievement","jee","hackathon","certif","oracle","award"))
