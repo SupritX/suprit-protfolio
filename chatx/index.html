@@ -110,6 +110,15 @@ textarea::placeholder{color:var(--muted)}
 .send:disabled{opacity:.35;cursor:default}
 .hint{text-align:center;color:var(--muted);font-size:11.5px;margin:9px 0 0;line-height:1.5}
 .scrim{display:none}
+.searchbar{display:flex;gap:8px;align-items:center;padding:10px 18px 0;max-width:780px;margin:0 auto;width:100%}
+.searchbar input{flex:1;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:11px;padding:8px 12px;font:inherit;font-size:13.5px;min-width:0}
+.searchbar .count{font-size:12px;color:var(--muted);white-space:nowrap}
+.searchbar .ghost{padding:7px 10px}
+.msg.search-hit .bubble{outline:2px solid var(--accent);outline-offset:2px}
+.bubble a{color:var(--accent);font-weight:700}
+.mic{width:44px;height:44px;flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;font-size:18px;display:grid;place-items:center}
+.mic.listening{background:#c0392b;color:#fff;border-color:#c0392b;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
 
 @media (max-width:820px){
   .app{grid-template-columns:1fr}
@@ -154,6 +163,7 @@ textarea::placeholder{color:var(--muted)}
       <strong>Built by Suprit</strong>
       <p>B.Tech CSE, Galgotias University (2026). ChatX is his mini ChatGPT-style chatbot project — this is its own dedicated app.</p>
       <p><a href="mailto:01officialsuprit@gmail.com">01officialsuprit@gmail.com</a></p>
+      <p><a href="#" id="downloadAppLink">⬇ Download ChatX app file (.html)</a></p>
     </div>
   </aside>
 
@@ -167,6 +177,16 @@ textarea::placeholder{color:var(--muted)}
       <div class="spacer"></div>
       <button class="ghost" id="exportBtn" type="button">⬇ Export chat</button>
       <button class="ghost" id="clearBtn" type="button">Clear</button>
+      <button class="ghost" id="downloadBtn" type="button">⬇ Download</button>
+      <button class="ghost" id="speakToggle" type="button" aria-pressed="false">🔊 Speak: Off</button>
+    </div>
+
+    <div class="searchbar">
+      <input id="searchInput" type="search" placeholder="Search this chat…" aria-label="Search this chat">
+      <span class="count" id="searchCount"></span>
+      <button class="ghost" id="searchPrev" type="button">↑ Prev</button>
+      <button class="ghost" id="searchNext" type="button">Next ↓</button>
+      <button class="ghost" id="searchClear" type="button">✕</button>
     </div>
 
     <div class="chat" id="chat" aria-live="polite">
@@ -174,7 +194,7 @@ textarea::placeholder{color:var(--muted)}
         <section class="hero" id="hero">
           <div class="bigmark" aria-hidden="true">X</div>
           <h2>Hi, I'm <span>ChatX</span>.<br>Ask me anything.</h2>
-          <p>I'm Suprit's mini chatbot with a big built-in knowledge base. Ask general knowledge, science, history, geography, maths, coding, writing help — or anything about Suprit.</p>
+          <p>I'm Suprit's mini chatbot with a big built-in knowledge base. Ask general knowledge, science, history, geography, maths, coding, writing help — or anything about Suprit. For questions outside my built-in knowledge, I look them up on Wikipedia live and show the source. You can also ask by voice (🎤) and hear my answers read aloud (🔊).</p>
           <div class="cards">
             <button class="card" type="button" data-ask="Who is Suprit and why should we hire him?"><span class="ic">👤</span><strong>Meet Suprit</strong><span>Who he is and why you should hire him</span></button>
             <button class="card" type="button" data-ask="Who is the President of India?"><span class="ic">🌍</span><strong>General knowledge</strong><span>Presidents, PMs, capitals, currencies, India &amp; world GK</span></button>
@@ -193,9 +213,10 @@ textarea::placeholder{color:var(--muted)}
         <div class="chips" id="chips"></div>
         <form class="inputbox" id="form">
           <textarea id="input" rows="1" placeholder="Message ChatX…" aria-label="Message ChatX" autocomplete="off"></textarea>
+          <button class="mic" id="micBtn" type="button" aria-label="Ask by voice">🎤</button>
           <button class="send" id="send" type="submit" aria-label="Send message" disabled>↑</button>
         </form>
-        <p class="hint">ChatX answers from its built-in knowledge and shows its working for maths. If it isn't sure, it says so instead of guessing — verify live news, prices and medical or legal matters from official sources.</p>
+        <p class="hint">ChatX answers from its built-in knowledge, solves maths with working shown, and looks up Wikipedia for other topics. For live news and today's updates it tries its best, but if it cannot verify something live it will say so instead of guessing — verify prices and medical or legal matters from official sources.</p>
       </div>
     </div>
   </main>
@@ -209,13 +230,14 @@ var chatEl=document.getElementById('chat'), wrap=document.getElementById('wrap')
     input=document.getElementById('input'), sendBtn=document.getElementById('send'),
     form=document.getElementById('form'), chipsEl=document.getElementById('chips'),
     sidebar=document.getElementById('sidebar'), scrim=document.getElementById('scrim');
-var history=[], busy=false, greeted=false;
+var history=[], busy=false, greeted=false, msgRows=[], speakReplies=false, speakingNow=null;
 
 var CHIP_SETS=[
  ["Who is the President of India?","Capital of Japan?","Explain gravity","Calculate 18% of 5000"],
  ["Who is the PM of India?","Who wrote the Indian Constitution?","Python factorial code","Convert 10 km to miles"],
  ["Largest planet?","Why is the sky blue?","Chief Minister of UP?","Write a poem on success"],
- ["Currency of UK?","What is photosynthesis?","Square root of 144","Who is Suprit?"]
+ ["Currency of UK?","What is photosynthesis?","Square root of 144","Who is Suprit?"],
+ ["Who is the RBI Governor?","Next number in series 2, 4, 6, 8","Chief Minister of Manipur?","What is the repo rate?"]
 ];
 var chipIdx=0;
 function renderChips(){
@@ -247,6 +269,7 @@ function md(t){
   return html;
   function inline(s){
     return esc(s)
+      .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
       .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
       .replace(/`([^`]+)`/g,'<code>$1</code>');
   }
@@ -261,6 +284,7 @@ function addMsg(role,text,animate){
   var bub=document.createElement('div');bub.className='bubble';
   row.appendChild(av);row.appendChild(bub);messages.appendChild(row);
   history.push({role:role,text:text});
+  msgRows.push(row);
   if(role==='user'||!animate){bub.innerHTML=md(text);finish();scrollDown();return;}
   // stream word by word
   var words=text.split(/(\s+)/), i=0, shown='';
@@ -281,7 +305,15 @@ function addMsg(role,text,animate){
       if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,done);}
       else{done();}
     });
-    acts.appendChild(copy);bub.appendChild(acts);scrollDown();
+    acts.appendChild(copy);
+    var speak=document.createElement('button');speak.type='button';speak.className='mini';speak.textContent='🔊 Listen';
+    speak.addEventListener('click',function(){
+      if(speakingNow===text){stopSpeaking();speak.textContent='🔊 Listen';return;}
+      stopSpeaking();speak.textContent='■ Stop';speakingNow=text;
+      speakText(stripMd(text),function(){speakingNow=null;speak.textContent='🔊 Listen';});
+    });
+    acts.appendChild(speak);bub.appendChild(acts);scrollDown();
+    if(speakReplies)speakText(stripMd(text),function(){});
   }
 }
 function showTyping(){
@@ -298,11 +330,20 @@ function ask(q){
   input.value='';autoGrow();sendBtn.disabled=true;
   showTyping();
   var reply=brain(q);
-  setTimeout(function(){
+  if(reply!==null&&reply!==undefined){
+    setTimeout(function(){
+      hideTyping();
+      addMsg('bot',reply,true);
+      chipIdx++;renderChips();
+    },550+Math.random()*450);
+    return;
+  }
+  // Not in the local knowledge base: look it up live on Wikipedia.
+  wikiLookup(q).then(function(wikiReply){
     hideTyping();
-    addMsg('bot',reply,true);
+    addMsg('bot',wikiReply,true);
     chipIdx++;renderChips();
-  },550+Math.random()*450);
+  });
 }
 
 /* ================= ChatX brain ================= */
@@ -312,11 +353,11 @@ var SUPRIT={
   projects:"Suprit has built three main projects:\n\n- **Handy Hire** — a platform connecting people with local service providers for hire.\n- **ChatX** — this very chatbot! A mini ChatGPT-style AI assistant (you're talking to it right now).\n- **Banking Management System** — account handling, deposits, withdrawals and transaction records with a database backend.\n\nAsk me about any one of them by name for more detail.",
   handy:"**Handy Hire** is Suprit's service-hiring platform — it connects customers with local professionals (like electricians, plumbers and other helpers) so hiring help nearby becomes quick and simple.\n\nIt shows his ability to build a complete product: user flows, listings, and a clean, usable interface.",
   chatx:"**ChatX** is Suprit's mini ChatGPT-style chatbot — and you're using its dedicated app right now. 🤖\n\nIt answers questions about Suprit's resume, explains tech concepts, writes code snippets, solves maths and helps with interview prep — all instantly, right in the browser.\n\nBuilding ChatX shows Suprit's JavaScript skills, UI design sense, and interest in AI products.",
-  banking:"The **Banking Management System** is Suprit's database-backed project for core banking operations:\n\n- Create and manage customer accounts\n- Deposits and withdrawals\n- Balance checks and transaction history\n\nIt demonstrates his SQL/MySQL skills and how he models real-world data safely.",
+  banking:"The **Banking Management System** is Suprit's Java (OOP) project for core banking operations:\n\n- Create and manage customer accounts\n- Deposits and withdrawals\n- Balance checks and transaction history\n- Interest calculation and file handling\n\nIt demonstrates his Java OOP skills and how he models real-world data safely.",
   education:"**Education**\n\n- **B.Tech, Computer Science Engineering** — Galgotias University\n- Graduated **2026** with **6.9 CGPA**\n\nAlongside his degree he built practical projects (Handy Hire, ChatX, Banking Management System) to be job-ready as a fresher.",
   hire:"Why hire Suprit?\n\n- **He ships working apps** — Handy Hire, ChatX (this chatbot) and a Banking Management System are proof, not just resume lines.\n- **Full-stack basics covered:** HTML/CSS, JavaScript, Python, Java, SQL/MySQL and REST APIs.\n- **Fast learner** who picks up new tools quickly and enjoys building.\n- **Available to join** as a fresher developer and eager to grow with a team.\n\nWant his contact details? Just ask.",
   contact:"You can reach Suprit at:\n\n- **Email:** 01officialsuprit@gmail.com\n- **Location:** Greater Noida, Uttar Pradesh\n\nHe's open to fresher software developer roles — feel free to email him about an opportunity.",
-  experience:"Suprit is a **fresher** (B.Tech CSE, 2026) — so instead of job history, judge him by what he's built:\n\n- **Handy Hire** — service-hiring platform\n- **ChatX** — mini AI chatbot (this app)\n- **Banking Management System** — SQL-backed banking app\n\nHe's looking for his first developer role where he can contribute and grow fast.",
+  experience:"Suprit is a **fresher** (B.Tech CSE, 2026) — so instead of job history, judge him by what he's built:\n\n- **Handy Hire** — service-hiring platform\n- **ChatX** — mini AI chatbot (this app)\n- **Banking Management System** — Java (OOP) banking app\n\nHe's looking for his first developer role where he can contribute and grow fast.",
   salary:"Suprit is looking for a fresher package in the range of **₹4–6 LPA or above**, depending on the role and growth opportunities. He's flexible for the right team and learning environment.",
   location:"Suprit is based in **Greater Noida, Uttar Pradesh**, and is open to opportunities in Noida/Delhi NCR as well as remote roles."
 };
@@ -409,7 +450,7 @@ function tryMath(raw){
     return "**"+p+"% of "+n+" = "+trimNum(p*n/100)+"**\n\nCalculation: "+n+" × "+p+" ÷ 100 = "+trimNum(p*n/100)+".";
   }
   var expr=q.replace(/^(calculate|compute|solve|what is|what's|how much is)\s+/,'')
-            .replace(/\?+$/,'').replace(/×/g,'*').replace(/÷/g,'/')
+            .replace(/\?+$/,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/to the power/g,' ^ ').replace(/raised to/g,' ^ ').replace(/ power /g,' ^ ')
             .replace(/\bx\b/g,'*').replace(/plus/g,'+').replace(/minus/g,'-')
             .replace(/times/g,'*').replace(/divided by/g,'/').trim();
   if(/^[\d\s.+\-*/()^%]+$/.test(expr)&&/\d/.test(expr)&&/[+\-*/^%]/.test(expr)){
@@ -622,7 +663,7 @@ var CHIEF_MINISTERS={
 "jharkhand":"Hemant Soren","uttarakhand":"Pushkar Singh Dhami","himachal pradesh":"Sukhvinder Singh Sukhu",
 "goa":"Pramod Sawant","arunachal pradesh":"Pema Khandu","meghalaya":"Conrad Sangma",
 "tripura":"Manik Saha","sikkim":"Prem Singh Tamang","nagaland":"Neiphiu Rio",
-"manipur":"N. Biren Singh","mizoram":"Lalduhoma","jammu and kashmir":"Omar Abdullah"
+"manipur":"Yumnam Khemchand Singh","mizoram":"Lalduhoma","jammu and kashmir":"Omar Abdullah"
 };
 var COUNTRY_INFO={
 "india":{lang:"Hindi and English are the official languages of the Union government; India has 22 scheduled languages",continent:"Asia",pop:"about 1.45 billion — the world's most populous country"},
@@ -727,6 +768,20 @@ Object.assign(CONCEPTS,{
 "capital punishment":"**Capital punishment** means the death penalty — a court sentencing a person to death for the most serious crimes. In India it is given only in the 'rarest of rare' cases."
 });
 
+Object.assign(CONCEPTS,{
+"number series":"**Number series** questions ask for the next term in a pattern. Check in order:\n\n- **Arithmetic** — same difference each time (2, 5, 8, 11… +3)\n- **Geometric** — same multiplier each time (3, 6, 12, 24… ×2)\n- **Squares/cubes** — 1, 4, 9, 16… (n²) or 1, 8, 27, 64… (n³)\n- **Fibonacci-style** — each term is the sum of the two before it (1, 1, 2, 3, 5, 8…)\n\nGive me a series and I'll find the next term with working — try \"next number in series 2, 4, 6, 8\".",
+"odd one out":"**Odd one out** questions ask which item doesn't belong with the rest. Look for the shared rule first:\n\n- Same category (apple, banana, mango, potato — potato is a vegetable, the rest are fruits)\n- Same property (2, 4, 6, 9 — 9 is odd, the rest are even)\n- Same pattern (CAT, DOG, COW, CAR — CAR is not an animal)\n\nGive me a set and I'll spot the odd one out and explain why.",
+"coding decoding":"**Coding-decoding** questions replace letters with numbers or other letters.\n\nCommon patterns:\n- **Letter position:** A=1, B=2, … Z=26. So CAT = 3+1+20 = **24**.\n- **Shift:** each letter moves forward (A→B, B→C…).\n- **Reverse:** A↔Z, B↔Y…\n\nExample: if DOG = 26 (4+15+7), then CAT = 3+1+20 = **24**.",
+"blood relation":"**Blood relations** — the key relations:\n\n- Father's brother = **uncle**; mother's sister = **aunt**\n- Father's father = **grandfather**; mother's mother = **grandmother**\n- Brother's son = **nephew**; sister's daughter = **niece**\n- Husband's father = **father-in-law**\n\nDraw a quick family tree from the oldest person down, then read off the relation.",
+"direction sense":"**Direction sense** — the four main directions: North, South, East, West.\n\n- Facing **North**, a right turn faces **East**; a left turn faces **West**.\n- Facing **East**, a right turn faces **South**; a left turn faces **North**.\n- Turning 180° faces the **opposite** direction.\n- Clockwise = right turns; anticlockwise = left turns.\n\nExample: facing north, turn right, then right again — you face **south**.",
+"aptitude":"**Aptitude** questions test logical and numerical reasoning — number series, odd one out, coding-decoding, blood relations, direction sense, percentages, profit & loss, time & work, and speed–distance–time.\n\nTry me: \"next number in series 2, 4, 6, 8\", \"what is 15% of 2400\", or \"A can do a work in 10 days, B in 15 days, together in how many days?\"",
+"profit and loss":"**Profit and loss:**\n\n- Profit = Selling Price − Cost Price (when SP > CP)\n- Loss = Cost Price − Selling Price (when CP > SP)\n- Profit % = Profit ÷ Cost Price × 100\n- Loss % = Loss ÷ Cost Price × 100\n\nGive me a cost price and selling price and I'll calculate it with working.",
+"simple interest":"**Simple Interest (SI)** = P × R × T ÷ 100, where P = principal (₹), R = rate (% per year), T = time (years).\n\nTotal amount = P + SI.\n\nExample: ₹10,000 at 5% for 2 years → SI = 10,000 × 5 × 2 ÷ 100 = **₹1,000**; amount = **₹11,000**.\n\nGive me the numbers and I'll calculate it.",
+"compound interest":"**Compound Interest (CI):** Amount = P × (1 + R/100)^T, and CI = Amount − P. Interest is added to the principal each year, so it grows faster than simple interest.\n\nExample: ₹10,000 at 10% for 2 years → Amount = 10,000 × 1.1² = **₹12,100**; CI = **₹2,100**.",
+"time and work":"**Time and work:**\n\n- If A finishes a job in *a* days, A does 1/*a* of the job per day.\n- Together, A (a days) and B (b days) finish in 1 ÷ (1/a + 1/b) days.\n\nExample: A in 10 days, B in 15 days → together in 1 ÷ (1/10 + 1/15) = **6 days**.\n\nGive me the days and I'll solve it.",
+"speed distance time":"**Speed, distance and time:**\n\n- Speed = Distance ÷ Time\n- Distance = Speed × Time\n- Time = Distance ÷ Speed\n\nExample: 120 km in 2 hours → speed = 120 ÷ 2 = **60 km/h**.\n\nGive me any two and I'll find the third."
+});
+
 QA.push(
 [["vice president of india"],"As of 2026, **C. P. Radhakrishnan** is the Vice President of India (since 2025). The Vice President is also the Chairperson of the Rajya Sabha."],
 [["chief minister of uttar pradesh"],"As of 2026, **Yogi Adityanath** is the Chief Minister of Uttar Pradesh (since 2017). Ask me about any state — for example, \"Chief Minister of Delhi?\""],
@@ -813,7 +868,17 @@ QA.push(
 [["who is the president","president name"],"Assuming you mean India: as of 2026, the **President of India is Droupadi Murmu** (since 2022). Ask me about any country — \"President of USA?\", \"President of France?\""],
 [["term of president of india","president tenure india","how long president term"],"The President of India serves a **5-year term** and can be re-elected. The President is elected by an electoral college of MPs and MLAs, not directly by the public."],
 [["powers of president of india","president power india"],"The President of India is the constitutional head of state and Supreme Commander of the Armed Forces. Powers include appointing the Prime Minister and Governors, giving assent to bills, issuing ordinances, and granting pardons — mostly exercised on the advice of the Council of Ministers."],
-[["minimum age president india","age limit president india"],"To become President of India, a person must be a citizen of India, at least **35 years old**, and eligible to be elected to the Lok Sabha."]
+[["minimum age president india","age limit president india"],"To become President of India, a person must be a citizen of India, at least **35 years old**, and eligible to be elected to the Lok Sabha."],
+[["rbi governor","governor of rbi","who is the rbi governor"],"As of 2026, **Sanjay Malhotra** is the Governor of the Reserve Bank of India (RBI) — the 26th Governor, in office since 11 December 2024."],
+[["repo rate","rbi repo rate","current repo rate"],"As of December 2026, the RBI repo rate is **6%** (raised by 50 basis points on 4 December 2026). The repo rate is the rate at which the RBI lends money to commercial banks."],
+[["chief minister of manipur","manipur cm","manipur chief minister"],"As of 2026, **Yumnam Khemchand Singh** is the Chief Minister of Manipur (sworn in on 4 February 2026, after nearly a year of President's Rule following N. Biren Singh's resignation in February 2025)."],
+[["largest bone","biggest bone in human body"],"The **femur** (thigh bone) is the largest and strongest bone in the human body."],
+[["smallest bone","smallest bone in human body"],"The **stapes** (stirrup bone) in the middle ear is the smallest bone in the human body — about 3 mm long."],
+[["first woman president of india"],"**Pratibha Patil** was India's first woman President (2007–2012)."],
+[["secretary general of un","un secretary general","who is the un secretary general"],"As of 2026, **António Guterres** is the Secretary-General of the United Nations (in office since 2017)."],
+[["how many muscles","muscles in human body"],"The human body has over **600 muscles**. The strongest muscle by force is the jaw muscle (masseter); the largest is the gluteus maximus."],
+[["vitamin d source","vitamin d from"],"**Vitamin D** is mainly made in the skin from sunlight, and also comes from foods like fatty fish, egg yolks and fortified milk. It helps the body absorb calcium for strong bones."],
+[["first indian woman in space","kalpana chawla"],"**Kalpana Chawla** (1961–2003) was the first woman of Indian origin in space. She flew on Space Shuttle Columbia in 1997 and again in 2003, when the shuttle was lost on re-entry."]
 );
 
 /* ---- Question understanding: normalise Hinglish, synonyms, plurals ---- */
@@ -1106,6 +1171,40 @@ function mathAnswer(raw){
     var y=Math.round(n[0]);
     return "**"+y+" is "+((y%400===0||(y%4===0&&y%100!==0))?"a leap year (366 days)":"not a leap year (365 days)")+"**.";
   }
+  if(/(series|sequence|next (?:number|term))/.test(s)&&n.length>=3){
+    var seq=n.slice(0);
+    var diffs=[];for(var si=1;si<seq.length;si++)diffs.push(seq[si]-seq[si-1]);
+    var allSameDiff=diffs.every(function(d){return Math.abs(d-diffs[0])<1e-9;});
+    if(allSameDiff){
+      var nxt1=seq[seq.length-1]+diffs[0],nxt2=nxt1+diffs[0];
+      return "Number series: **"+seq.join(", ")+", "+trimNum(nxt1)+", "+trimNum(nxt2)+"**\n\nThis is an arithmetic series — each term increases by **"+trimNum(diffs[0])+"**.\n\nNext term = "+trimNum(seq[seq.length-1])+" + "+trimNum(diffs[0])+" = **"+trimNum(nxt1)+"**.";
+    }
+    var ratios=[],geo=true;
+    for(var gi=1;gi<seq.length;gi++){if(seq[gi-1]===0){geo=false;break;}ratios.push(seq[gi]/seq[gi-1]);}
+    if(geo&&ratios.every(function(r){return Math.abs(r-ratios[0])<1e-9;})){
+      var g1=seq[seq.length-1]*ratios[0],g2=g1*ratios[0];
+      return "Number series: **"+seq.join(", ")+", "+trimNum(g1)+", "+trimNum(g2)+"**\n\nThis is a geometric series — each term is multiplied by **"+trimNum(ratios[0])+"**.\n\nNext term = "+trimNum(seq[seq.length-1])+" × "+trimNum(ratios[0])+" = **"+trimNum(g1)+"**.";
+    }
+    var fib=true;for(var fi=2;fi<seq.length;fi++){if(Math.abs(seq[fi]-(seq[fi-1]+seq[fi-2]))>1e-9){fib=false;break;}}
+    if(fib){
+      var f1=seq[seq.length-1]+seq[seq.length-2],f2=f1+seq[seq.length-1];
+      return "Number series: **"+seq.join(", ")+", "+trimNum(f1)+", "+trimNum(f2)+"**\n\nEach term is the sum of the two before it (like the Fibonacci pattern).\n\nNext term = "+trimNum(seq[seq.length-1])+" + "+trimNum(seq[seq.length-2])+" = **"+trimNum(f1)+"**.";
+    }
+    return "I can see the series **"+seq.join(", ")+"**, but it doesn't follow a simple arithmetic, geometric or Fibonacci pattern I can recognise. It may follow a squares/cubes or alternating pattern — try asking about the pattern itself.";
+  }
+  if(/interest/.test(s)&&!/compound/.test(s)&&n.length>=3){
+    var si2=n[0]*n[1]*n[2]/100;
+    return "**Simple Interest = ₹"+trimNum(si2)+"**\n\nSI = P × R × T ÷ 100 = "+trimNum(n[0])+" × "+trimNum(n[1])+" × "+trimNum(n[2])+" ÷ 100\n\nTotal amount = **₹"+trimNum(n[0]+si2)+"**";
+  }
+  if(/together/.test(s)&&/work|job|task|complete/.test(s)&&n.length>=2){
+    var together=1/(1/n[0]+1/n[1]);
+    return "Working together, they finish in **"+trimNum(together)+" days**.\n\nCombined rate = 1/"+trimNum(n[0])+" + 1/"+trimNum(n[1])+" = "+trimNum(1/n[0]+1/n[1])+" of the work per day, so time = 1 ÷ "+trimNum(1/n[0]+1/n[1])+" = **"+trimNum(together)+" days**.";
+  }
+  m=s.match(/sum.*?(\d+(?:\.\d+)?).*?difference.*?(\d+(?:\.\d+)?)/);
+  if(m&&/number/.test(s)){
+    var sumN=parseFloat(m[1]),diffN=parseFloat(m[2]);
+    return "The two numbers are **"+trimNum((sumN+diffN)/2)+"** and **"+trimNum((sumN-diffN)/2)+"**.\n\nLarger = (sum + difference) ÷ 2 = ("+trimNum(sumN)+" + "+trimNum(diffN)+") ÷ 2 = "+trimNum((sumN+diffN)/2)+"\nSmaller = (sum − difference) ÷ 2 = ("+trimNum(sumN)+" − "+trimNum(diffN)+") ÷ 2 = "+trimNum((sumN-diffN)/2)+".";
+  }
   return null;
 }
 
@@ -1211,7 +1310,7 @@ function brain(raw){
   if(has(q,['100%','100 percent','always correct','are you accurate','your accuracy','guarantee correct']))
     return "Honest answer: **no chatbot — not even ChatGPT — is 100% correct on everything**, and anyone promising that is not being truthful.\n\nHere's how ChatX stays as accurate as possible:\n\n- **Maths is calculated exactly**, with working shown — never guessed.\n- **Facts come from a verified built-in knowledge base** (capitals, science, history, Suprit's real resume).\n- **When I don't know, I say so** instead of inventing an answer.\n- For **live or critical information** (news, prices, medical, legal), always confirm from an official source.\n\nAsk me anything — I'll answer what I know correctly, and be honest about the rest.";
   if(has(q,['latest news','today news','news today','breaking news','live score','match score','cricket score','gold rate','gold price','bitcoin','share price','stock price','price of gold','petrol price','who won yesterday']))
-    return "That's **live information**, and I don't have a live internet feed inside this app — so I won't guess and risk giving you a wrong answer.\n\nFor that, check a trusted live source (a news app, the exchange, or the official website). Meanwhile, I can answer general knowledge, science, maths, coding, writing and everything about Suprit — try me!";
+    return null; // live questions go to the Wikipedia lookup in ask()
 
   if(has(q,[' hello ',' hi ',' hey ',' namaste ',' hola '])&&q.length<40&&!has(q,['hindi','spanish','french','german','japanese','translate']))
     return "Hello! 👋 I'm **ChatX**, Suprit's mini chatbot with a big knowledge base. Ask me anything — general knowledge, science, maths, coding, writing — or about Suprit's skills and projects.";
@@ -1220,7 +1319,7 @@ function brain(raw){
   if(has(q,['who made you','who created you','who built you','your creator','your developer']))
     return "I was built by **Suprit**, a B.Tech CSE graduate from Galgotias University (2026). ChatX is one of his three main projects, alongside Handy Hire and a Banking Management System. Ask me about him!";
   if(has(q,['what can you do','your abilities','features','help me',' menu '])||q.trim()==='help')
-    return "Ask me anything — here's what I know:\n\n- **General knowledge** — President & PM of India and other countries, Chief Ministers, capitals, currencies, languages, population, Indian states, history, geography, famous people, national symbols. Hinglish works too: \"India ke president kaun hai?\"\n- **Science & tech** — gravity, photosynthesis, atoms, water cycle, human body, AI, REST API, OOP, SQL, blockchain…\n- **Maths solver** — percentages, interest, discounts, areas, equations, unit conversions, tables, factorials, GCD/LCM\n- **Coding** — factorial, Fibonacci, sorting, binary search, palindrome, prime and more\n- **Writing** — poems, essays, paragraphs, speeches, slogans, stories, emails, applications\n- **Language** — common phrases in Hindi/Spanish/French/German/Japanese, meanings, synonyms, antonyms\n- **About Suprit** — skills, projects, education, why hire him, contact\n- **Career & life** — interview prep, cover letters, study tips, health, saving money\n- **Fun** — jokes, motivation, date & time\n\nIf I don't know something, I'll say so honestly instead of guessing. Just type your question!";
+    return "Ask me anything — here's what I know:\n\n- **General knowledge** — President & PM of India and other countries, Chief Ministers, capitals, currencies, languages, population, Indian states, history, geography, famous people, national symbols. Hinglish works too: \"India ke president kaun hai?\"\n- **Science & tech** — gravity, photosynthesis, atoms, water cycle, human body, AI, REST API, OOP, SQL, blockchain…\n- **Maths solver** — percentages, interest, discounts, areas, equations, unit conversions, tables, factorials, GCD/LCM\n- **Coding** — factorial, Fibonacci, sorting, binary search, palindrome, prime and more\n- **Writing** — poems, essays, paragraphs, speeches, slogans, stories, emails, applications\n- **Language** — common phrases in Hindi/Spanish/French/German/Japanese, meanings, synonyms, antonyms\n- **About Suprit** — skills, projects, education, why hire him, contact\n- **Career & life** — interview prep, cover letters, study tips, health, saving money\n- **Fun** — jokes, motivation, date & time\n- **Live lookup** — questions outside my built-in knowledge are looked up on Wikipedia, with the source shown.\n- **Voice** — tap the 🎤 button to ask by voice, and 🔊 Listen on any answer to hear it read aloud.\n- **Search & download** — use the search box above the chat to find past messages, and the Download button to save the chat as a .txt file.\n\nIf I don't know something, I'll say so honestly instead of guessing. Just type your question!";
   if(has(q,['thank','shukriya','dhanyavaad'])&&!has(q,['hindi','spanish','french','german','japanese','translate','meaning']))
     return "You're welcome! 😊 Anything else — a GK question, a concept explained, or some code?";
   if(has(q,[' bye ','goodbye','see you'])&&!has(q,['hindi','spanish','french','german','japanese','translate']))
@@ -1310,7 +1409,69 @@ function brain(raw){
     related="\n\nSpace questions I can answer: \"Largest planet?\" · \"Order of planets?\" · \"First man on the moon?\" · \"What is a black hole?\" · \"Distance from Earth to Sun?\"";
   else if(has(q,['country','world','capital','currency','president','minister']))
     related="\n\nWorld questions I can answer: \"President of USA?\" · \"Capital of Japan?\" · \"Currency of UK?\" · \"Largest country?\" · \"Language of France?\"";
-  return "I don't know that one yet, and I'd rather tell you honestly than guess a wrong answer. 🤔"+related+"\n\nTry rephrasing with simple words, or ask me about:\n- **General knowledge** — \"Who is the President of India?\" / \"Capital of Japan?\" / \"Largest planet?\"\n- **Science & tech** — \"Explain gravity\" / \"Why is the sky blue?\" / \"What is AI?\"\n- **Maths** — \"Calculate 15% of 2400\" / \"Convert 10 km to miles\" / \"Solve 2x + 4 = 10\"\n- **Code** — \"Python factorial code\" / \"Bubble sort code\"\n- **Writing** — \"Write a poem on success\" / \"Essay on environment\"\n- **Suprit** — \"What are his skills?\" / \"Show his projects\"\n\nType **\"What can you do?\"** to see everything.";
+  return null;
+}
+
+/* ================= Live lookup (Wikipedia) + speech ================= */
+function wikiFetch(url,timeoutMs){
+  var ctrl=new AbortController();
+  var timer=setTimeout(function(){ctrl.abort();},timeoutMs||9000);
+  return fetch(url,{signal:ctrl.signal}).then(function(r){clearTimeout(timer);return r;})
+    .catch(function(e){clearTimeout(timer);throw e;});
+}
+function liveFailMessage(isLive){
+  if(isLive)return "I tried to look this up, but I couldn't verify it live right now — I don't have a reliable live feed in this app, so I won't guess. Please check a trusted live news or official source for today's updates.";
+  return "I couldn't find a reliable answer for that on Wikipedia just now (it may need internet, or the topic may not have a Wikipedia page). Try rephrasing with simple words, or ask me about general knowledge, science, maths, coding, writing, or Suprit.";
+}
+function wikiLookup(raw){
+  var q=raw.toLowerCase().replace(/[?!.,;:'"()]/g,' ').replace(/\s+/g,' ').trim();
+  var cleaned=q.replace(/^(please\s+)?(tell me about|what is|what's|who is|who was|where is|when did|why is|how does|how do|explain|define|meaning of|about|latest news on|news about|today'?s?|current)\s+/,'').trim();
+  var isLive=/\b(news|score|price|rate|today|yesterday|live|breaking|latest|update|weather|match|election result)\b/.test(q);
+  var query=cleaned||q;
+  var searchUrl='https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(query)+'&format=json&origin=*&srlimit=3';
+  return wikiFetch(searchUrl).then(function(res){
+    if(!res.ok)throw new Error('wiki search failed');
+    return res.json();
+  }).then(function(data){
+    var results=(data&&data.query&&data.query.search)||[];
+    if(!results.length)return null;
+    var title=results[0].title;
+    return wikiFetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(title)).then(function(res){
+      if(res.status===404)return null;
+      if(!res.ok)throw new Error('wiki summary failed');
+      return res.json();
+    }).then(function(page){
+      if(!page||!page.extract)return null;
+      var url=page.content_urls&&page.content_urls.desktop? page.content_urls.desktop.page : ('https://en.wikipedia.org/wiki/'+encodeURIComponent(page.title));
+      if(page.type==='disambiguation'){
+        return "**"+page.title+"** can mean several different things.\n\n"+page.extract+"\n\nSee the full list: [Wikipedia — "+page.title+"]("+url+")";
+      }
+      var note=isLive?"\n\nNote: this is from Wikipedia, so it may not include the very latest updates — for breaking news, check a live news source.":"";
+      return "**"+page.title+"**\n\n"+page.extract+note+"\n\nSource: [Wikipedia]("+url+")";
+    });
+  }).then(function(answer){
+    return answer||liveFailMessage(isLive);
+  }).catch(function(){
+    return liveFailMessage(isLive);
+  });
+}
+function stripMd(s){
+  return String(s).replace(/```[\s\S]*?```/g,' ').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')
+    .replace(/\*\*/g,'').replace(/`/g,'').replace(/^#+\s*/gm,'').replace(/\s+/g,' ').trim();
+}
+function speakText(text,onEnd){
+  if(!('speechSynthesis' in window))return false;
+  try{window.speechSynthesis.cancel();}catch(e){}
+  if(!text)return false;
+  var u=new SpeechSynthesisUtterance(text);
+  u.lang='en-IN';u.rate=1;
+  if(onEnd)u.onend=onEnd;
+  window.speechSynthesis.speak(u);
+  return true;
+}
+function stopSpeaking(){
+  speakingNow=null;
+  if('speechSynthesis' in window){try{window.speechSynthesis.cancel();}catch(e){}}
 }
 
 /* ================= UI wiring ================= */
@@ -1331,7 +1492,7 @@ document.querySelectorAll('[data-ask]').forEach(function(el){
 });
 
 function resetChat(){
-  messages.innerHTML='';history=[];busy=false;chipIdx=0;renderChips();
+  messages.innerHTML='';history=[];msgRows=[];busy=false;chipIdx=0;renderChips();clearSearch();
   if(hero&&!hero.parentNode){wrap.insertBefore(hero,messages);}
 }
 document.getElementById('newChat').addEventListener('click',function(){closeSidebar();resetChat();});
@@ -1346,6 +1507,104 @@ document.getElementById('exportBtn').addEventListener('click',function(){
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
 });
+
+/* ---- Download ---- */
+function downloadTextFile(name,text){
+  var blob=new Blob([text],{type:'text/plain'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+}
+function downloadChatTxt(){
+  if(!history.length){ask('What can you do?');return;}
+  var text='ChatX — Mini Chatbot\nDownloaded '+new Date().toLocaleString('en-IN')+'\n\n'+
+    history.map(function(m){return (m.role==='user'?'You':'ChatX')+': '+m.text;}).join('\n\n');
+  downloadTextFile('chatx-chat.txt',text);
+}
+document.getElementById('downloadBtn').addEventListener('click',downloadChatTxt);
+document.getElementById('downloadAppLink').addEventListener('click',function(e){
+  e.preventDefault();
+  var html='<!doctype html>\n'+document.documentElement.outerHTML;
+  var blob=new Blob([html],{type:'text/html'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='chatx-mini-chatbot.html';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+});
+
+/* ---- Voice: ask by microphone, hear answers ---- */
+var micBtn=document.getElementById('micBtn');
+function speechRecognitionSupported(){return ('SpeechRecognition' in window)||('webkitSpeechRecognition' in window);}
+micBtn.addEventListener('click',function(){
+  if(!speechRecognitionSupported()){
+    addMsg('bot',"Voice input isn't supported in this browser — please use Chrome (desktop or Android) for the microphone, or type your question instead.",true);
+    return;
+  }
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var rec=new SR();rec.lang='en-IN';rec.interimResults=false;rec.maxAlternatives=1;
+  micBtn.classList.add('listening');micBtn.textContent='●';
+  rec.onresult=function(e){
+    var t=e.results[0][0].transcript;
+    input.value=t;autoGrow();sendBtn.disabled=false;
+    ask(t);
+  };
+  rec.onerror=function(){
+    micBtn.classList.remove('listening');micBtn.textContent='🎤';
+    addMsg('bot',"I couldn't hear that clearly — please try again, speak a little closer to the microphone, or type your question.",true);
+  };
+  rec.onend=function(){micBtn.classList.remove('listening');micBtn.textContent='🎤';};
+  try{rec.start();}catch(err){
+    micBtn.classList.remove('listening');micBtn.textContent='🎤';
+    addMsg('bot',"Voice input couldn't start in this browser — please type your question instead.",true);
+  }
+});
+var speakToggle=document.getElementById('speakToggle');
+speakToggle.addEventListener('click',function(){
+  speakReplies=!speakReplies;
+  speakToggle.textContent=speakReplies?'🔊 Speak: On':'🔊 Speak: Off';
+  speakToggle.setAttribute('aria-pressed',speakReplies?'true':'false');
+  if(!speakReplies)stopSpeaking();
+  else if(!('speechSynthesis' in window))addMsg('bot',"Read-aloud isn't supported in this browser — the 🔊 Listen button on answers won't work here either. Please use Chrome or Edge.",true);
+});
+
+/* ---- Search through this chat ---- */
+var searchInput=document.getElementById('searchInput'),searchCount=document.getElementById('searchCount'),
+    searchMatches=[],searchIdx=-1;
+function clearSearchHighlight(){msgRows.forEach(function(r){r.classList.remove('search-hit');});}
+function clearSearch(){
+  if(searchInput)searchInput.value='';
+  searchMatches=[];searchIdx=-1;clearSearchHighlight();
+  if(searchCount)searchCount.textContent='';
+}
+function showSearchMatch(){
+  clearSearchHighlight();
+  if(!searchMatches.length||searchIdx<0)return;
+  var row=msgRows[searchMatches[searchIdx]];
+  if(row){row.classList.add('search-hit');row.scrollIntoView({behavior:'smooth',block:'center'});}
+  searchCount.textContent=(searchIdx+1)+' of '+searchMatches.length+' match'+(searchMatches.length>1?'es':'');
+}
+function runSearch(){
+  var term=searchInput.value.trim().toLowerCase();
+  clearSearchHighlight();searchMatches=[];searchIdx=-1;
+  if(!term){searchCount.textContent='';return;}
+  history.forEach(function(m,i){if(m.text.toLowerCase().indexOf(term)>-1)searchMatches.push(i);});
+  if(!searchMatches.length){searchCount.textContent='No matches';return;}
+  searchIdx=0;showSearchMatch();
+}
+searchInput.addEventListener('input',runSearch);
+searchInput.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();if(searchMatches.length){searchIdx=(searchIdx+1)%searchMatches.length;showSearchMatch();}}
+});
+document.getElementById('searchNext').addEventListener('click',function(){
+  if(!searchMatches.length)runSearch();
+  if(searchMatches.length){searchIdx=(searchIdx+1)%searchMatches.length;showSearchMatch();}
+});
+document.getElementById('searchPrev').addEventListener('click',function(){
+  if(!searchMatches.length)runSearch();
+  if(searchMatches.length){searchIdx=(searchIdx-1+searchMatches.length)%searchMatches.length;showSearchMatch();}
+});
+document.getElementById('searchClear').addEventListener('click',function(){clearSearch();searchInput.focus();});
 
 function closeSidebar(){sidebar.classList.remove('open');scrim.classList.remove('show');}
 document.getElementById('menuBtn').addEventListener('click',function(){
