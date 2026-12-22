@@ -1,0 +1,1360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>ChatX Mini Chatbot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6f5; --panel:#ffffff; --panel2:#eef3f1; --ink:#14201c; --muted:#5d6f68;
+  --line:#dce5e0; --accent:#0e9f7a; --accent-ink:#ffffff; --accent-soft:#dff5ec;
+  --user:#14201c; --user-ink:#ffffff; --bot:#ffffff; --code:#10201b; --code-ink:#c8f5e2;
+  --shadow:0 18px 45px rgba(16,42,34,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c1210; --panel:#141c19; --panel2:#1a2420; --ink:#edf5f1; --muted:#9db3aa;
+    --line:#26332e; --accent:#22c79a; --accent-ink:#06231a; --accent-soft:#12362b;
+    --user:#22c79a; --user-ink:#06231a; --bot:#18211d; --code:#08120e; --code-ink:#b9f3da;
+    --shadow:0 18px 45px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:Sora,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
+button{font:inherit;cursor:pointer;min-height:36px}
+.app{display:grid;grid-template-columns:290px 1fr;height:100dvh;max-height:100dvh}
+
+/* ---------- Sidebar ---------- */
+aside{background:var(--panel);border-right:1px solid var(--line);padding:18px 16px;display:flex;flex-direction:column;gap:16px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:11px}
+.mark{width:42px;height:42px;border-radius:13px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:19px;flex:none}
+.brand h1{font-size:19px;margin:0;letter-spacing:-.02em}
+.brand p{margin:1px 0 0;font-size:12px;color:var(--muted)}
+.newchat{width:100%;border:0;border-radius:13px;background:var(--ink);color:var(--bg);font-weight:700;padding:12px;font-size:14.5px}
+.newchat:hover{opacity:.88}
+.side-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:2px 2px 8px}
+.topic{display:flex;width:100%;align-items:center;gap:10px;text-align:left;background:transparent;border:1px solid transparent;border-radius:12px;padding:10px 11px;color:var(--ink);font-size:14px}
+.topic:hover{background:var(--panel2);border-color:var(--line)}
+.topic .ic{width:30px;height:30px;flex:none;border-radius:9px;background:var(--accent-soft);display:grid;place-items:center;font-size:15px}
+.topic small{display:block;color:var(--muted);font-size:11.5px;margin-top:1px}
+.about{margin-top:auto;background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px}
+.about strong{font-size:14px}
+.about p{margin:6px 0 0;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.about a{color:var(--accent);font-weight:700;text-decoration:none;display:inline-flex;align-items:center;min-height:36px}
+.status{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);padding:0 2px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);flex:none}
+
+/* ---------- Main ---------- */
+main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px)}
+.menu-btn{display:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:11px;width:40px;padding:0;font-size:18px}
+.topbar .t{font-weight:700;font-size:15px}
+.topbar .s{font-size:12px;color:var(--muted)}
+.topbar .spacer{flex:1}
+.ghost{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:11px;padding:8px 13px;font-size:13px;font-weight:600}
+.ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+.chat{flex:1;overflow-y:auto;padding:26px 18px 18px;scroll-behavior:smooth}
+.wrap{max-width:780px;margin:0 auto}
+.hero{text-align:center;padding:34px 8px 8px}
+.hero .bigmark{width:64px;height:64px;margin:0 auto 16px;border-radius:20px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:30px;font-weight:800;box-shadow:var(--shadow)}
+.hero h2{margin:0;font-size:clamp(26px,4.5vw,38px);letter-spacing:-.03em;line-height:1.12}
+.hero h2 span{color:var(--accent)}
+.hero p{color:var(--muted);line-height:1.6;max-width:540px;margin:12px auto 0;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin:26px 0 6px;text-align:left}
+.card{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:16px;padding:15px;text-align:left}
+.card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.card .ic{font-size:19px}
+.card strong{display:block;margin:8px 0 3px;font-size:14.5px}
+.card span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block}
+
+.msg{display:flex;gap:11px;margin:20px 0;align-items:flex-start}
+.avatar{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;font-weight:800;font-size:14px}
+.msg.bot .avatar{background:var(--accent);color:var(--accent-ink)}
+.msg.user{flex-direction:row-reverse}
+.msg.user .avatar{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+.bubble{max-width:min(640px,86%);padding:13px 16px;border-radius:18px;line-height:1.65;font-size:15px;overflow-wrap:anywhere}
+.msg.bot .bubble{background:var(--bot);border:1px solid var(--line);border-top-left-radius:6px}
+.msg.user .bubble{background:var(--user);color:var(--user-ink);border-top-right-radius:6px}
+.bubble p{margin:0 0 9px}.bubble p:last-child{margin-bottom:0}
+.bubble ul{margin:6px 0;padding-left:19px}.bubble li{margin:4px 0}
+.bubble code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--panel2);padding:1px 6px;border-radius:6px}
+.bubble pre{background:var(--code);color:var(--code-ink);border-radius:13px;padding:14px;overflow-x:auto;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.6;margin:10px 0}
+.bubble pre code{background:none;padding:0;color:inherit}
+.msg-actions{display:flex;gap:6px;margin-top:9px}
+.mini{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:9px;padding:5px 10px;font-size:12px;font-weight:600;min-height:32px}
+.mini:hover{color:var(--accent);border-color:var(--accent)}
+.typing{display:inline-flex;gap:5px;padding:4px 2px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:bounce 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-6px);opacity:1}}
+@media (prefers-reduced-motion:reduce){.typing i{animation:none}.chat{scroll-behavior:auto}.card:hover{transform:none}}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px auto 4px;max-width:780px}
+.chip{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+
+.composer{padding:12px 18px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.composer-inner{max-width:780px;margin:0 auto}
+.inputbox{display:flex;align-items:flex-end;gap:9px;background:var(--panel);border:1.5px solid var(--line);border-radius:20px;padding:8px 8px 8px 16px;box-shadow:var(--shadow)}
+.inputbox:focus-within{border-color:var(--accent)}
+textarea{flex:1;border:0;outline:0;resize:none;background:transparent;color:var(--ink);font:inherit;font-size:15.5px;line-height:1.5;max-height:140px;padding:8px 0;min-width:0}
+textarea::placeholder{color:var(--muted)}
+.send{width:44px;height:44px;flex:none;border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-size:19px;font-weight:800;display:grid;place-items:center}
+.send:disabled{opacity:.35;cursor:default}
+.hint{text-align:center;color:var(--muted);font-size:11.5px;margin:9px 0 0;line-height:1.5}
+.scrim{display:none}
+
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  aside{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:30;box-shadow:var(--shadow);display:none;padding-bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  aside.open{display:flex}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
+  .scrim.show{opacity:1;pointer-events:auto}
+  .menu-btn{display:grid;place-items:center}
+  .cards{grid-template-columns:1fr}
+  .hero{padding-top:18px}
+  .ghost{padding:8px 10px}
+  .topbar .s{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="scrim" id="scrim"></div>
+
+  <aside id="sidebar" aria-label="ChatX menu">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">X</div>
+      <div><h1>ChatX</h1><p>Mini Chatbot AI</p></div>
+    </div>
+
+    <button class="newchat" id="newChat" type="button">＋&nbsp; New chat</button>
+
+    <div>
+      <p class="side-label">Try asking</p>
+      <button class="topic" type="button" data-ask="Who is Suprit?"><span class="ic">👤</span><span>About Suprit<small>Profile, skills &amp; projects</small></span></button>
+      <button class="topic" type="button" data-ask="Who is the President of India?"><span class="ic">🌍</span><span>General knowledge<small>India, countries, history, geography</small></span></button>
+      <button class="topic" type="button" data-ask="Explain gravity in simple words"><span class="ic">🔬</span><span>Science &amp; tech<small>Concepts explained simply</small></span></button>
+      <button class="topic" type="button" data-ask="Write Python code for Fibonacci series"><span class="ic">💻</span><span>Coding help<small>Snippets &amp; concepts</small></span></button>
+      <button class="topic" type="button" data-ask="Calculate 15% of 2400 and convert 10 km to miles"><span class="ic">🧮</span><span>Maths solver<small>Calculations &amp; conversions</small></span></button>
+      <button class="topic" type="button" data-ask="Help me prepare for a fresher interview"><span class="ic">🎯</span><span>Interview prep<small>Tips &amp; common questions</small></span></button>
+      <button class="topic" type="button" data-ask="What can you do?"><span class="ic">✨</span><span>What can you do?<small>All ChatX abilities</small></span></button>
+    </div>
+
+    <div class="status"><span class="dot"></span> ChatX is online — replies instantly</div>
+
+    <div class="about">
+      <strong>Built by Suprit</strong>
+      <p>B.Tech CSE, Galgotias University (2026). ChatX is his mini ChatGPT-style chatbot project — this is its own dedicated app.</p>
+      <p><a href="mailto:01officialsuprit@gmail.com">01officialsuprit@gmail.com</a></p>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu">☰</button>
+      <div>
+        <div class="t">ChatX</div>
+        <div class="s">Mini chatbot · general knowledge, science, maths, coding, writing &amp; Suprit</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="ghost" id="exportBtn" type="button">⬇ Export chat</button>
+      <button class="ghost" id="clearBtn" type="button">Clear</button>
+    </div>
+
+    <div class="chat" id="chat" aria-live="polite">
+      <div class="wrap" id="wrap">
+        <section class="hero" id="hero">
+          <div class="bigmark" aria-hidden="true">X</div>
+          <h2>Hi, I'm <span>ChatX</span>.<br>Ask me anything.</h2>
+          <p>I'm Suprit's mini chatbot with a big built-in knowledge base. Ask general knowledge, science, history, geography, maths, coding, writing help — or anything about Suprit.</p>
+          <div class="cards">
+            <button class="card" type="button" data-ask="Who is Suprit and why should we hire him?"><span class="ic">👤</span><strong>Meet Suprit</strong><span>Who he is and why you should hire him</span></button>
+            <button class="card" type="button" data-ask="Who is the President of India?"><span class="ic">🌍</span><strong>General knowledge</strong><span>Presidents, PMs, capitals, currencies, India &amp; world GK</span></button>
+            <button class="card" type="button" data-ask="Explain photosynthesis in simple words"><span class="ic">🔬</span><strong>Explain anything</strong><span>Science &amp; tech concepts in simple words</span></button>
+            <button class="card" type="button" data-ask="Write JavaScript code to reverse a string"><span class="ic">💻</span><strong>Write code</strong><span>Python, Java &amp; JavaScript snippets</span></button>
+            <button class="card" type="button" data-ask="Calculate 15% of 2400"><span class="ic">🧮</span><strong>Solve maths</strong><span>Percentages, conversions, interest &amp; more</span></button>
+            <button class="card" type="button" data-ask="Write a short poem on success"><span class="ic">✍️</span><strong>Writing help</strong><span>Poems, essays, emails &amp; applications</span></button>
+          </div>
+        </section>
+        <div id="messages"></div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <div class="composer-inner">
+        <div class="chips" id="chips"></div>
+        <form class="inputbox" id="form">
+          <textarea id="input" rows="1" placeholder="Message ChatX…" aria-label="Message ChatX" autocomplete="off"></textarea>
+          <button class="send" id="send" type="submit" aria-label="Send message" disabled>↑</button>
+        </form>
+        <p class="hint">ChatX answers from its built-in knowledge and shows its working for maths. If it isn't sure, it says so instead of guessing — verify live news, prices and medical or legal matters from official sources.</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var chatEl=document.getElementById('chat'), wrap=document.getElementById('wrap'),
+    messages=document.getElementById('messages'), hero=document.getElementById('hero'),
+    input=document.getElementById('input'), sendBtn=document.getElementById('send'),
+    form=document.getElementById('form'), chipsEl=document.getElementById('chips'),
+    sidebar=document.getElementById('sidebar'), scrim=document.getElementById('scrim');
+var history=[], busy=false, greeted=false;
+
+var CHIP_SETS=[
+ ["Who is the President of India?","Capital of Japan?","Explain gravity","Calculate 18% of 5000"],
+ ["Who is the PM of India?","Who wrote the Indian Constitution?","Python factorial code","Convert 10 km to miles"],
+ ["Largest planet?","Why is the sky blue?","Chief Minister of UP?","Write a poem on success"],
+ ["Currency of UK?","What is photosynthesis?","Square root of 144","Who is Suprit?"]
+];
+var chipIdx=0;
+function renderChips(){
+  chipsEl.innerHTML='';
+  CHIP_SETS[chipIdx%CHIP_SETS.length].forEach(function(t){
+    var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;
+    b.addEventListener('click',function(){ask(t);});chipsEl.appendChild(b);
+  });
+}
+renderChips();
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function md(t){
+  // minimal safe markdown: ```code```, **bold**, `code`, - lists, paragraphs
+  var parts=t.split(/```(?:\w+)?\n?/);
+  var html='';
+  parts.forEach(function(part,i){
+    if(i%2===1){html+='<pre><code>'+esc(part.replace(/\n$/,''))+'</code></pre>';return;}
+    part.split(/\n{2,}/).forEach(function(block){
+      block=block.trim(); if(!block)return;
+      var lines=block.split('\n');
+      if(lines.every(function(l){return /^\s*[-•]\s/.test(l);})){
+        html+='<ul>'+lines.map(function(l){return '<li>'+inline(l.replace(/^\s*[-•]\s/,''))+'</li>';}).join('')+'</ul>';
+      }else{
+        html+='<p>'+lines.map(inline).join('<br>')+'</p>';
+      }
+    });
+  });
+  return html;
+  function inline(s){
+    return esc(s)
+      .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+      .replace(/`([^`]+)`/g,'<code>$1</code>');
+  }
+}
+function scrollDown(){chatEl.scrollTop=chatEl.scrollHeight;}
+
+function addMsg(role,text,animate){
+  if(hero&&hero.parentNode){hero.parentNode.removeChild(hero);}
+  var row=document.createElement('div');row.className='msg '+role;
+  var av=document.createElement('div');av.className='avatar';av.textContent=role==='bot'?'X':'You'.slice(0,1);
+  av.setAttribute('aria-hidden','true');
+  var bub=document.createElement('div');bub.className='bubble';
+  row.appendChild(av);row.appendChild(bub);messages.appendChild(row);
+  history.push({role:role,text:text});
+  if(role==='user'||!animate){bub.innerHTML=md(text);finish();scrollDown();return;}
+  // stream word by word
+  var words=text.split(/(\s+)/), i=0, shown='';
+  busy=true;
+  var timer=setInterval(function(){
+    var step=3;
+    while(step-->0&&i<words.length){shown+=words[i++];}
+    bub.innerHTML=md(shown);
+    scrollDown();
+    if(i>=words.length){clearInterval(timer);busy=false;finish();}
+  },28);
+  function finish(){
+    if(role!=='bot')return;
+    var acts=document.createElement('div');acts.className='msg-actions';
+    var copy=document.createElement('button');copy.type='button';copy.className='mini';copy.textContent='⧉ Copy';
+    copy.addEventListener('click',function(){
+      var done=function(){copy.textContent='✓ Copied';setTimeout(function(){copy.textContent='⧉ Copy';},1600);};
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,done);}
+      else{done();}
+    });
+    acts.appendChild(copy);bub.appendChild(acts);scrollDown();
+  }
+}
+function showTyping(){
+  var row=document.createElement('div');row.className='msg bot';row.id='typingRow';
+  row.innerHTML='<div class="avatar" aria-hidden="true">X</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>';
+  if(hero&&hero.parentNode){hero.parentNode.removeChild(hero);}
+  messages.appendChild(row);scrollDown();
+}
+function hideTyping(){var r=document.getElementById('typingRow');if(r)r.parentNode.removeChild(r);}
+
+function ask(q){
+  q=(q||'').trim(); if(!q||busy)return;
+  addMsg('user',q,false);
+  input.value='';autoGrow();sendBtn.disabled=true;
+  showTyping();
+  var reply=brain(q);
+  setTimeout(function(){
+    hideTyping();
+    addMsg('bot',reply,true);
+    chipIdx++;renderChips();
+  },550+Math.random()*450);
+}
+
+/* ================= ChatX brain ================= */
+var SUPRIT={
+  intro:"**Suprit** is a B.Tech Computer Science graduate from **Galgotias University** (2026, 6.9 CGPA), based in **Greater Noida**. He's a fresher software developer who builds working apps — not just theory.\n\nHis strongest areas are web development and problem-solving with **JavaScript, Python, Java and SQL**, plus REST APIs. He's actively looking for a fresher developer role.",
+  skills:"Suprit's skills:\n\n- **Languages:** JavaScript, Python, Java, SQL\n- **Web:** HTML, CSS, responsive design\n- **Backend & data:** REST APIs, MySQL\n- **Strengths:** building complete working apps, quick learning, clean problem-solving\n\nWant to see them in action? Ask me about his **projects**.",
+  projects:"Suprit has built three main projects:\n\n- **Handy Hire** — a platform connecting people with local service providers for hire.\n- **ChatX** — this very chatbot! A mini ChatGPT-style AI assistant (you're talking to it right now).\n- **Banking Management System** — account handling, deposits, withdrawals and transaction records with a database backend.\n\nAsk me about any one of them by name for more detail.",
+  handy:"**Handy Hire** is Suprit's service-hiring platform — it connects customers with local professionals (like electricians, plumbers and other helpers) so hiring help nearby becomes quick and simple.\n\nIt shows his ability to build a complete product: user flows, listings, and a clean, usable interface.",
+  chatx:"**ChatX** is Suprit's mini ChatGPT-style chatbot — and you're using its dedicated app right now. 🤖\n\nIt answers questions about Suprit's resume, explains tech concepts, writes code snippets, solves maths and helps with interview prep — all instantly, right in the browser.\n\nBuilding ChatX shows Suprit's JavaScript skills, UI design sense, and interest in AI products.",
+  banking:"The **Banking Management System** is Suprit's database-backed project for core banking operations:\n\n- Create and manage customer accounts\n- Deposits and withdrawals\n- Balance checks and transaction history\n\nIt demonstrates his SQL/MySQL skills and how he models real-world data safely.",
+  education:"**Education**\n\n- **B.Tech, Computer Science Engineering** — Galgotias University\n- Graduated **2026** with **6.9 CGPA**\n\nAlongside his degree he built practical projects (Handy Hire, ChatX, Banking Management System) to be job-ready as a fresher.",
+  hire:"Why hire Suprit?\n\n- **He ships working apps** — Handy Hire, ChatX (this chatbot) and a Banking Management System are proof, not just resume lines.\n- **Full-stack basics covered:** HTML/CSS, JavaScript, Python, Java, SQL/MySQL and REST APIs.\n- **Fast learner** who picks up new tools quickly and enjoys building.\n- **Available to join** as a fresher developer and eager to grow with a team.\n\nWant his contact details? Just ask.",
+  contact:"You can reach Suprit at:\n\n- **Email:** 01officialsuprit@gmail.com\n- **Location:** Greater Noida, Uttar Pradesh\n\nHe's open to fresher software developer roles — feel free to email him about an opportunity.",
+  experience:"Suprit is a **fresher** (B.Tech CSE, 2026) — so instead of job history, judge him by what he's built:\n\n- **Handy Hire** — service-hiring platform\n- **ChatX** — mini AI chatbot (this app)\n- **Banking Management System** — SQL-backed banking app\n\nHe's looking for his first developer role where he can contribute and grow fast.",
+  salary:"Suprit is looking for a fresher package in the range of **₹4–6 LPA or above**, depending on the role and growth opportunities. He's flexible for the right team and learning environment.",
+  location:"Suprit is based in **Greater Noida, Uttar Pradesh**, and is open to opportunities in Noida/Delhi NCR as well as remote roles."
+};
+
+var CONCEPTS={
+  "rest api":"A **REST API** is a way for apps to talk to each other over the web using simple HTTP requests.\n\n- `GET` — fetch data\n- `POST` — create data\n- `PUT/PATCH` — update data\n- `DELETE` — remove data\n\nExample: a weather app sends `GET /weather?city=Noida` and the server replies with JSON. Suprit has worked with REST APIs in his projects.",
+  "api":"An **API** (Application Programming Interface) is a set of rules that lets two programs talk to each other — like a waiter between you and the kitchen. You order (send a request), the kitchen cooks (server processes), and the waiter brings your food (response).",
+  "oop":"**OOP (Object-Oriented Programming)** organises code into objects that bundle data and behaviour together.\n\nIts four pillars:\n- **Encapsulation** — hide internal details\n- **Inheritance** — reuse code from a parent class\n- **Polymorphism** — same method, different behaviour\n- **Abstraction** — show only what's needed\n\nJava and Python are popular OOP languages — both in Suprit's skill set.",
+  "sql":"**SQL** is the language used to talk to databases. With it you can:\n\n- `SELECT` — read data\n- `INSERT` — add rows\n- `UPDATE` — change data\n- `DELETE` — remove data\n\nExample: `SELECT name FROM students WHERE cgpa > 7;`\n\nSuprit uses SQL with **MySQL** in projects like his Banking Management System.",
+  "javascript":"**JavaScript** is the programming language of the web — it makes pages interactive: buttons, chats, animations, live updates. This ChatX app itself runs on JavaScript!\n\nIt also runs on servers (Node.js), so it's a great full-stack language.",
+  "python":"**Python** is a beginner-friendly, powerful language used for web backends, automation, data science and AI. Its clean syntax reads almost like English:\n\n```python\nfor i in range(5):\n    print(i)\n```\n\nIt's one of Suprit's core languages.",
+  "java":"**Java** is a widely used, platform-independent language — \"write once, run anywhere.\" It powers Android apps, banking systems and large enterprise software. Its strong OOP design makes big codebases manageable.",
+  "html":"**HTML** is the skeleton of every web page — it defines headings, paragraphs, buttons, images and structure. CSS styles it, and JavaScript makes it interactive.",
+  "css":"**CSS** styles web pages — colours, layout, spacing, fonts and animations. Modern CSS (Flexbox, Grid) makes responsive designs that adapt from phones to desktops, like this app.",
+  "ai":"**Artificial Intelligence (AI)** is when computers perform tasks that normally need human intelligence — understanding language, recognising images, making decisions.\n\nChatbots like ChatX are a small taste of AI: they understand your question and respond helpfully. Large models like ChatGPT learn from huge amounts of text to do this at a much bigger scale.",
+  "machine learning":"**Machine Learning** is a part of AI where computers learn patterns from data instead of following fixed rules. Show it thousands of cat photos, and it learns to recognise cats on its own.\n\nIt's behind recommendations, spam filters, face unlock and much more.",
+  "dsa":"**DSA (Data Structures & Algorithms)** is about organising data and solving problems efficiently — arrays, linked lists, stacks, queues, trees, sorting and searching.\n\nIt's the most-tested topic in fresher interviews, so it's worth practising daily.",
+  "database":"A **database** is an organised store of data that apps can search and update quickly. Relational databases like **MySQL** store data in tables (rows and columns) and are queried with SQL.",
+  "git":"**Git** is a version-control system that tracks changes in code, so teams can collaborate without overwriting each other. **GitHub** hosts Git repositories online — every developer should have their projects there.",
+  "react":"**React** is a JavaScript library by Meta for building user interfaces out of reusable components. It powers many modern web apps and is a great next step after mastering JavaScript basics.",
+  "cloud":"**Cloud computing** means renting computing power and storage over the internet (AWS, Azure, Google Cloud) instead of owning servers. Apps scale up or down on demand and you pay for what you use.",
+  "gravity":"**Gravity** is the force that pulls objects with mass toward each other. Earth's gravity pulls you toward its centre — that's why things fall down and why the Moon orbits Earth.\n\nSir Isaac Newton described it in 1687; Einstein later explained it as the curving of space-time. On Earth, falling objects accelerate at about **9.8 m/s²**.",
+  "photosynthesis":"**Photosynthesis** is how green plants make their own food. Using sunlight, water and carbon dioxide, leaves produce glucose (energy) and release oxygen.\n\nEquation: `6CO₂ + 6H₂O + sunlight → C₆H₁₂O₆ + 6O₂`\n\nIt's the reason forests are called the lungs of the Earth.",
+  "atom":"An **atom** is the smallest unit of an element. It has a nucleus of **protons** (positive) and **neutrons** (neutral), with **electrons** (negative) moving around it.\n\nThe number of protons decides the element — 1 proton is hydrogen, 6 is carbon, 8 is oxygen.",
+  "electricity":"**Electricity** is the flow of electric charge, usually electrons moving through a wire.\n\n- **Voltage (V)** — the push\n- **Current (A)** — the flow\n- **Resistance (Ω)** — what opposes the flow\n\nOhm's Law links them: **V = I × R**.",
+  "internet":"The **internet** is a global network of connected computers that exchange data using common rules (protocols like TCP/IP). The **World Wide Web** — websites and pages — is one service that runs on top of it, invented by Tim Berners-Lee in 1989.",
+  "computer":"A **computer** takes input, processes it following instructions (programs), stores data, and gives output. Its main parts:\n\n- **CPU** — the brain, does calculations\n- **RAM** — short-term working memory\n- **Storage (SSD/HDD)** — long-term memory\n- **Motherboard** — connects everything",
+  "blockchain":"A **blockchain** is a shared digital ledger where records are grouped into blocks, each linked to the previous one with a cryptographic hash. Once added, records are very hard to alter — which is why it's used for cryptocurrencies and secure record-keeping.",
+  "cyber security":"**Cyber security** means protecting systems and data from digital attacks — using strong passwords, two-factor authentication, encryption, firewalls and regular updates. Common threats include phishing, malware and ransomware.",
+  "cybersecurity":"**Cyber security** means protecting systems and data from digital attacks — using strong passwords, two-factor authentication, encryption, firewalls and regular updates. Common threats include phishing, malware and ransomware.",
+  "data science":"**Data science** is extracting useful insights from data using statistics, programming (often Python) and machine learning. A data scientist cleans data, finds patterns, builds models and presents findings so decisions improve.",
+  "operating system":"An **operating system (OS)** is the main software that manages a device — Windows, macOS, Linux, Android and iOS. It handles files, memory, apps and hardware so programs can run without talking to hardware directly.",
+  "compiler":"A **compiler** translates human-written code (like C or Java) into machine code the computer can execute, all at once before running. An **interpreter** (like Python's) translates and runs code line by line.",
+  "evaporation":"**Evaporation** is when a liquid turns into vapour at its surface, like wet clothes drying. It's part of the **water cycle**: evaporation → condensation (clouds) → precipitation (rain) → collection (rivers, seas).",
+  "solar system":"Our **solar system** has 8 planets orbiting the Sun, in order:\n\n**Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune**\n\nMemory trick: \"My Very Excellent Mother Just Served Us Noodles.\" Jupiter is the largest planet; Mercury is the smallest and closest to the Sun.",
+  "black hole":"A **black hole** is a region where gravity is so strong that nothing — not even light — can escape. It forms when a massive star collapses. The boundary is called the **event horizon**. The black hole at the centre of our galaxy is Sagittarius A*.",
+  "climate change":"**Climate change** is the long-term warming of Earth, mainly because burning fossil fuels releases greenhouse gases like CO₂ that trap heat. Effects include rising seas, hotter summers and changing rainfall. Switching to clean energy and planting trees helps slow it.",
+  "inflation":"**Inflation** is the general rise in prices over time — your money buys less than before. If inflation is 6%, something costing ₹100 today costs about ₹106 next year. Central banks (like RBI in India) try to keep it under control via interest rates.",
+  "mutual fund":"A **mutual fund** pools money from many investors and invests it in shares, bonds or both, managed by professionals. A **SIP** lets you invest a fixed amount monthly, which builds discipline and averages out market ups and downs. Returns are market-linked, never guaranteed.",
+  "stock market":"The **stock market** is where shares of companies are bought and sold. Buying a share means owning a small part of that company. In India the main exchanges are **NSE** and **BSE**; NIFTY and SENSEX are their benchmark indices.",
+  "gst":"**GST (Goods and Services Tax)** is India's single indirect tax on goods and services, launched on 1 July 2017, replacing many older taxes like VAT and excise. Common slabs have been 0%, 5%, 12%, 18% and 28% (rates are revised from time to time).",
+  "democracy":"**Democracy** is a system where citizens choose their rulers through free elections — \"government of the people, by the people, for the people.\" India is the world's largest democracy, with universal adult franchise (vote at 18).",
+  "constitution":"A **constitution** is the supreme rulebook of a country — it defines citizens' rights, government structure and limits of power. India's Constitution came into force on **26 January 1950**; Dr B. R. Ambedkar chaired its drafting committee.",
+  "cell":"A **cell** is the smallest unit of life. Plant and animal cells both have a nucleus (control centre), cytoplasm and a cell membrane. Plant cells additionally have a cell wall and chloroplasts for photosynthesis. The powerhouse of the cell is the **mitochondria**.",
+  "dna":"**DNA** is the molecule that carries genetic instructions for building and running a living organism. It's shaped like a double helix, made of four bases — A, T, C and G — whose sequence acts like a code. Humans have 23 pairs of chromosomes.",
+  "vaccine":"A **vaccine** trains the immune system to recognise a germ safely, so if the real germ attacks later, the body fights it quickly. Vaccines have eliminated smallpox and greatly reduced diseases like polio and measles.",
+  "wifi":"**Wi-Fi** is wireless networking that connects devices to a router using radio waves, which then links to the internet. \"Wi-Fi\" is a brand name, not short for \"wireless fidelity\" — a common myth."
+};
+
+var CODE={
+  factorial:{lang:"Python",code:"def factorial(n):\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result\n\nprint(factorial(5))  # 120"},
+  fibonacci:{lang:"Python",code:"def fibonacci(n):\n    a, b = 0, 1\n    for _ in range(n):\n        print(a, end=' ')\n        a, b = b, a + b\n\nfibonacci(10)  # 0 1 1 2 3 5 8 13 21 34"},
+  palindrome:{lang:"Python",code:"def is_palindrome(s):\n    s = s.lower()\n    return s == s[::-1]\n\nprint(is_palindrome('madam'))  # True\nprint(is_palindrome('hello'))  # False"},
+  prime:{lang:"Python",code:"def is_prime(n):\n    if n < 2:\n        return False\n    for i in range(2, int(n ** 0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\nprint(is_prime(17))  # True"},
+  "reverse a string":{lang:"JavaScript",code:"function reverseString(str) {\n  return str.split('').reverse().join('');\n}\n\nconsole.log(reverseString('ChatX')); // 'XtahC'"},
+  "hello world":{lang:"Python",code:"print('Hello, World!')"},
+  "bubble sort":{lang:"Python",code:"def bubble_sort(arr):\n    n = len(arr)\n    for i in range(n):\n        for j in range(0, n - i - 1):\n            if arr[j] > arr[j + 1]:\n                arr[j], arr[j + 1] = arr[j + 1], arr[j]\n    return arr\n\nprint(bubble_sort([5, 2, 9, 1, 7]))  # [1, 2, 5, 7, 9]"},
+  "binary search":{lang:"Python",code:"def binary_search(arr, target):\n    lo, hi = 0, len(arr) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if arr[mid] == target:\n            return mid\n        elif arr[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n\nprint(binary_search([1, 3, 5, 7, 9], 7))  # 3"},
+  "armstrong":{lang:"Python",code:"def is_armstrong(n):\n    digits = str(n)\n    return n == sum(int(d) ** len(digits) for d in digits)\n\nprint(is_armstrong(153))  # True (1^3+5^3+3^3=153)"},
+  "leap year":{lang:"Python",code:"def is_leap(year):\n    return year % 400 == 0 or (year % 4 == 0 and year % 100 != 0)\n\nprint(is_leap(2024))  # True\nprint(is_leap(2100))  # False"},
+  "count vowels":{lang:"Python",code:"def count_vowels(s):\n    return sum(1 for ch in s.lower() if ch in 'aeiou')\n\nprint(count_vowels('ChatX is smart'))  # 4"},
+  "swap":{lang:"Python",code:"a, b = 5, 10\na, b = b, a\nprint(a, b)  # 10 5"},
+  "largest number":{lang:"Python",code:"numbers = [12, 45, 7, 89, 23]\nprint(max(numbers))  # 89"},
+  "sum of array":{lang:"Python",code:"numbers = [1, 2, 3, 4, 5]\nprint(sum(numbers))  # 15"},
+  "reverse a number":{lang:"Python",code:"def reverse_number(n):\n    return int(str(n)[::-1])\n\nprint(reverse_number(12345))  # 54321"},
+  "even or odd":{lang:"Python",code:"def check(n):\n    return 'Even' if n % 2 == 0 else 'Odd'\n\nprint(check(7))   # Odd\nprint(check(10))  # Even"}
+};
+
+var JOKES=[
+ "Why do programmers prefer dark mode? Because light attracts bugs. 🐛",
+ "Why did the developer go broke? Because he used up all his cache. 💸",
+ "There are only 10 types of people: those who understand binary and those who don't.",
+ "Why do Java developers wear glasses? Because they don't C#. 🤓",
+ "A SQL query walks into a bar, sees two tables and asks… \"Mind if I join you?\""
+];
+
+function has(q,words){return words.some(function(w){
+  var n=normalizeText(w);
+  if(!n.trim())return false;
+  // keep whole-word intent for needles written with surrounding spaces
+  var needle=(w.charAt(0)===' '||w.charAt(w.length-1)===' ')?n:n.trim();
+  return q.indexOf(needle)>-1;
+});}
+
+function tryMath(raw){
+  var q=raw.toLowerCase().replace(/,/g,'').trim();
+  var pct=q.match(/(\d+(?:\.\d+)?)\s*(?:%|percent)\s+of\s+(\d+(?:\.\d+)?)/);
+  if(pct){
+    var p=parseFloat(pct[1]),n=parseFloat(pct[2]);
+    return "**"+p+"% of "+n+" = "+trimNum(p*n/100)+"**\n\nCalculation: "+n+" × "+p+" ÷ 100 = "+trimNum(p*n/100)+".";
+  }
+  var expr=q.replace(/^(calculate|compute|solve|what is|what's|how much is)\s+/,'')
+            .replace(/\?+$/,'').replace(/×/g,'*').replace(/÷/g,'/')
+            .replace(/\bx\b/g,'*').replace(/plus/g,'+').replace(/minus/g,'-')
+            .replace(/times/g,'*').replace(/divided by/g,'/').trim();
+  if(/^[\d\s.+\-*/()^%]+$/.test(expr)&&/\d/.test(expr)&&/[+\-*/^%]/.test(expr)){
+    try{
+      var val=evalExpr(expr.replace(/\^/g,'**'));
+      if(typeof val==='number'&&isFinite(val))
+        return "**"+expr.replace(/\*/g,' × ').replace(/\//g,' ÷ ')+" = "+trimNum(val)+"**";
+    }catch(e){}
+  }
+  return null;
+}
+function trimNum(v){return (Math.round(v*1e10)/1e10).toLocaleString('en-IN',{maximumFractionDigits:10});}
+function evalExpr(expr){
+  // tiny safe evaluator: tokenise numbers/operators, shunting-yard
+  var tokens=expr.match(/\d+(?:\.\d+)?|\*\*|[+\-*/()%]/g);
+  if(!tokens||tokens.join('').replace(/\s/g,'')!==expr.replace(/\s/g,''))throw new Error('bad');
+  var prec={'+':1,'-':1,'*':2,'/':2,'%':2,'**':3}, out=[], ops=[];
+  var prev=null;
+  tokens.forEach(function(t){
+    if(/^\d/.test(t)){out.push(parseFloat(t));}
+    else if(t==='('){ops.push(t);}
+    else if(t===')'){while(ops.length&&ops[ops.length-1]!=='(')out.push(ops.pop());ops.pop();}
+    else{
+      if((t==='-'||t==='+')&&(prev===null||prev==='('||prec[prev]!==undefined)){out.push(0);}
+      while(ops.length&&ops[ops.length-1]!=='('&&
+            (prec[ops[ops.length-1]]>prec[t]||(prec[ops[ops.length-1]]===prec[t]&&t!=='**')))
+        out.push(ops.pop());
+      ops.push(t);
+    }
+    prev=t;
+  });
+  while(ops.length){var o=ops.pop();if(o==='(')throw new Error('bad');out.push(o);}
+  var st=[];
+  out.forEach(function(t){
+    if(typeof t==='number'){st.push(t);return;}
+    var b=st.pop(),a=st.pop();
+    if(a===undefined||b===undefined)throw new Error('bad');
+    st.push(t==='+'?a+b:t==='-'?a-b:t==='*'?a*b:t==='/'?a/b:t==='%'?a%b:Math.pow(a,b));
+  });
+  if(st.length!==1)throw new Error('bad');
+  return st[0];
+}
+
+/* ================= General knowledge ================= */
+var CAPITALS={
+"afghanistan":"Kabul","australia":"Canberra","bangladesh":"Dhaka","bhutan":"Thimphu","brazil":"Brasília","canada":"Ottawa","china":"Beijing","egypt":"Cairo","france":"Paris","germany":"Berlin","india":"New Delhi","indonesia":"Jakarta","iran":"Tehran","iraq":"Baghdad","italy":"Rome","japan":"Tokyo","kenya":"Nairobi","malaysia":"Kuala Lumpur","mexico":"Mexico City","nepal":"Kathmandu","netherlands":"Amsterdam","new zealand":"Wellington","nigeria":"Abuja","pakistan":"Islamabad","philippines":"Manila","russia":"Moscow","saudi arabia":"Riyadh","singapore":"Singapore","south africa":"Pretoria (administrative capital)","south korea":"Seoul","spain":"Madrid","sri lanka":"Sri Jayawardenepura Kotte (legislative capital; Colombo is the former capital and largest city)","switzerland":"Bern (de facto capital)","thailand":"Bangkok","turkey":"Ankara","uae":"Abu Dhabi","united arab emirates":"Abu Dhabi","uk":"London","united kingdom":"London","england":"London","usa":"Washington, D.C.","united states":"Washington, D.C.","america":"Washington, D.C.","vietnam":"Hanoi","argentina":"Buenos Aires","chile":"Santiago","peru":"Lima","colombia":"Bogotá","poland":"Warsaw","ukraine":"Kyiv","greece":"Athens","portugal":"Lisbon","sweden":"Stockholm","norway":"Oslo","denmark":"Copenhagen","finland":"Helsinki","ireland":"Dublin","iceland":"Reykjavík","austria":"Vienna","belgium":"Brussels","czech republic":"Prague","hungary":"Budapest","romania":"Bucharest","bulgaria":"Sofia","croatia":"Zagreb","serbia":"Belgrade","qatar":"Doha","kuwait":"Kuwait City","oman":"Muscat","yemen":"Sanaa","jordan":"Amman","lebanon":"Beirut","syria":"Damascus","myanmar":"Naypyidaw","cambodia":"Phnom Penh","laos":"Vientiane","mongolia":"Ulaanbaatar","kazakhstan":"Astana","uzbekistan":"Tashkent","azerbaijan":"Baku","georgia":"Tbilisi","armenia":"Yerevan","ethiopia":"Addis Ababa","ghana":"Accra","morocco":"Rabat","algeria":"Algiers","tunisia":"Tunis","tanzania":"Dodoma","uganda":"Kampala","zambia":"Lusaka","zimbabwe":"Harare","angola":"Luanda","mozambique":"Maputo","madagascar":"Antananarivo","maldives":"Malé","mauritius":"Port Louis","fiji":"Suva","cuba":"Havana","jamaica":"Kingston","iceland ":"Reykjavík"
+};
+var STATE_CAPITALS={
+"andhra pradesh":"Amaravati","arunachal pradesh":"Itanagar","assam":"Dispur","bihar":"Patna","chhattisgarh":"Raipur","goa":"Panaji","gujarat":"Gandhinagar","haryana":"Chandigarh","himachal pradesh":"Shimla","jharkhand":"Ranchi","karnataka":"Bengaluru","kerala":"Thiruvananthapuram","madhya pradesh":"Bhopal","maharashtra":"Mumbai","manipur":"Imphal","meghalaya":"Shillong","mizoram":"Aizawl","nagaland":"Kohima","odisha":"Bhubaneswar","punjab":"Chandigarh","rajasthan":"Jaipur","sikkim":"Gangtok","tamil nadu":"Chennai","telangana":"Hyderabad","tripura":"Agartala","uttar pradesh":"Lucknow","uttarakhand":"Dehradun","west bengal":"Kolkata","delhi":"New Delhi","jammu and kashmir":"Srinagar (summer) / Jammu (winter)","ladakh":"Leh","puducherry":"Puducherry","lakshadweep":"Kavaratti","chandigarh":"Chandigarh"
+};
+var CURRENCIES={
+"india":"Indian Rupee (₹, INR)","usa":"US Dollar ($, USD)","united states":"US Dollar ($, USD)","america":"US Dollar ($, USD)","uk":"Pound Sterling (£, GBP)","united kingdom":"Pound Sterling (£, GBP)","england":"Pound Sterling (£, GBP)","japan":"Japanese Yen (¥, JPY)","china":"Chinese Yuan (¥, CNY)","france":"Euro (€, EUR)","germany":"Euro (€, EUR)","italy":"Euro (€, EUR)","spain":"Euro (€, EUR)","pakistan":"Pakistani Rupee (PKR)","bangladesh":"Bangladeshi Taka (BDT)","nepal":"Nepalese Rupee (NPR)","sri lanka":"Sri Lankan Rupee (LKR)","australia":"Australian Dollar (AUD)","canada":"Canadian Dollar (CAD)","uae":"UAE Dirham (AED)","united arab emirates":"UAE Dirham (AED)","saudi arabia":"Saudi Riyal (SAR)","russia":"Russian Ruble (RUB)","south korea":"South Korean Won (KRW)","switzerland":"Swiss Franc (CHF)","singapore":"Singapore Dollar (SGD)","thailand":"Thai Baht (THB)","malaysia":"Malaysian Ringgit (MYR)","indonesia":"Indonesian Rupiah (IDR)","brazil":"Brazilian Real (BRL)","south africa":"South African Rand (ZAR)","new zealand":"New Zealand Dollar (NZD)","qatar":"Qatari Riyal (QAR)","kuwait":"Kuwaiti Dinar (KWD)","bhutan":"Bhutanese Ngultrum (BTN)","maldives":"Maldivian Rufiyaa (MVR)"
+};
+var ELEMENTS={"hydrogen":"H","helium":"He","oxygen":"O","carbon":"C","nitrogen":"N","sodium":"Na","potassium":"K","calcium":"Ca","iron":"Fe","copper":"Cu","zinc":"Zn","silver":"Ag","gold":"Au","aluminium":"Al","aluminum":"Al","silicon":"Si","phosphorus":"P","sulfur":"S","sulphur":"S","chlorine":"Cl","magnesium":"Mg","lead":"Pb","tin":"Sn","mercury":"Hg","uranium":"U","platinum":"Pt","nickel":"Ni","chromium":"Cr","manganese":"Mn","cobalt":"Co","bromine":"Br","iodine":"I","fluorine":"F","lithium":"Li","boron":"B","neon":"Ne","argon":"Ar","titanium":"Ti","tungsten":"W"};
+
+var QA=[
+[["largest planet"],"**Jupiter** is the largest planet in our solar system — about 11 times wider than Earth. The smallest is **Mercury**."],
+[["smallest planet"],"**Mercury** is the smallest planet and the closest to the Sun."],
+[["closest planet to the sun","nearest planet to the sun","planet closest to sun"],"**Mercury** is the closest planet to the Sun."],
+[["red planet"],"**Mars** is called the Red Planet because its surface is rich in iron oxide (rust), giving it a reddish colour."],
+[["order of planets","planets in order","names of planets","how many planets"],"There are **8 planets**, in order from the Sun:\n\n**Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune**\n\nMemory trick: \"My Very Excellent Mother Just Served Us Noodles.\""],
+[["largest country"],"**Russia** is the largest country in the world by area (about 17.1 million km²), followed by Canada and China. India is 7th."],
+[["smallest country"],"**Vatican City** is the smallest country in the world — about 0.49 km², entirely inside Rome, Italy."],
+[["largest continent"],"**Asia** is the largest continent by both area and population. The smallest is Australia (Oceania)."],
+[["how many continents","names of continents","seven continents"],"There are **7 continents**: Asia, Africa, North America, South America, Antarctica, Europe and Australia (Oceania)."],
+[["largest ocean"],"The **Pacific Ocean** is the largest ocean — it covers about a third of Earth's surface. The five oceans are Pacific, Atlantic, Indian, Southern and Arctic."],
+[["how many oceans","names of oceans"],"There are **5 oceans**: Pacific (largest), Atlantic, Indian, Southern and Arctic (smallest)."],
+[["longest river"],"The **Nile** (about 6,650 km, in Africa) is generally considered the world's longest river, closely followed by the **Amazon** (about 6,400 km), which carries the most water. India's longest river is the **Ganga** (about 2,525 km)."],
+[["highest mountain","tallest mountain","mount everest height"],"**Mount Everest** in the Himalayas is Earth's highest mountain above sea level — **8,848.86 metres** (29,031.7 ft), on the Nepal–China border."],
+[["largest desert"],"The **Sahara** in North Africa is the world's largest hot desert. If polar deserts count, Antarctica is the largest desert overall."],
+[["deepest ocean","mariana trench"],"The **Mariana Trench** in the Pacific is the deepest part of the ocean — about **10,935 metres** deep at Challenger Deep."],
+[["largest mammal","biggest animal"],"The **blue whale** is the largest animal known to have ever lived — up to about 30 metres long and 150 tonnes."],
+[["fastest land animal"],"The **cheetah** is the fastest land animal, reaching about 60–70 km/h in short bursts."],
+[["tallest building"],"The **Burj Khalifa** in Dubai is the world's tallest building — **828 metres** (2,717 ft) with 163 floors, completed in 2010."],
+[["great wall"],"The **Great Wall of China** is a series of fortifications built over centuries to protect against invasions. All its branches together measure about **21,196 km**."],
+[["speed of light"],"The speed of light in a vacuum is about **299,792 km per second** (roughly 3 lakh km/s) — the fastest speed possible in the universe."],
+[["boiling point of water"],"Water boils at **100°C** (212°F) at sea level, and freezes at **0°C** (32°F). At high altitude it boils at a lower temperature because air pressure is lower."],
+[["distance from earth to sun","earth to sun distance"],"Earth is about **149.6 million km** from the Sun on average — this distance is called **1 Astronomical Unit (1 AU)**. Sunlight takes about 8 minutes 20 seconds to reach us."],
+[["distance to the moon","earth to moon"],"The Moon is about **384,400 km** from Earth on average."],
+[["first man on the moon","first person on the moon","who landed on the moon"],"**Neil Armstrong** was the first person to walk on the Moon, on **20 July 1969** (Apollo 11), followed by Buzz Aldrin. His words: \"That's one small step for man, one giant leap for mankind.\""],
+[["first prime minister of india"],"**Jawaharlal Nehru** was India's first Prime Minister (1947–1964)."],
+[["first president of india"],"**Dr Rajendra Prasad** was India's first President (1950–1962)."],
+[["prime minister of india","india pm","pm of india"],"As of 2026, **Narendra Modi** is the Prime Minister of India (in office since 2014)."],
+[["president of india"],"As of 2026, **Droupadi Murmu** is the President of India (in office since 2022) — the first person from a tribal community to hold the post."],
+[["first woman prime minister of india"],"**Indira Gandhi** was India's first woman Prime Minister (1966–1977 and 1980–1984)."],
+[["independence day of india","india got independence","india independence"],"India became independent on **15 August 1947** from British rule. Independence Day is celebrated every 15 August."],
+[["republic day"],"India celebrates **Republic Day on 26 January** — the day its Constitution came into force in 1950."],
+[["constitution of india","indian constitution","wrote the indian constitution","father of indian constitution"],"India's Constitution was adopted on 26 November 1949 and came into force on **26 January 1950**. **Dr B. R. Ambedkar** chaired the drafting committee and is called the Father of the Indian Constitution. It is the longest written constitution of any country."],
+[["national anthem of india","jana gana mana"],"India's national anthem is **\"Jana Gana Mana\"**, written by **Rabindranath Tagore**. It takes about 52 seconds to sing."],
+[["national song of india","vande mataram"],"India's national song is **\"Vande Mataram\"**, written by **Bankim Chandra Chattopadhyay** in his novel Anandamath."],
+[["national animal of india"],"India's national animal is the **Bengal tiger**."],
+[["national bird of india"],"India's national bird is the **Indian peacock**."],
+[["national flower of india"],"India's national flower is the **lotus**."],
+[["national tree of india"],"India's national tree is the **banyan**."],
+[["national sport of india"],"India has **no officially declared national sport**. Hockey is often called the national game by tradition, but the government has confirmed no sport holds that official title."],
+[["national fruit of india"],"India's national fruit is the **mango**."],
+[["how many states in india","states in india"],"India has **28 states and 8 Union Territories**. The largest state by area is Rajasthan; by population, Uttar Pradesh."],
+[["largest state in india"],"**Rajasthan** is India's largest state by area. By population, **Uttar Pradesh** is the largest."],
+[["who wrote ramayana"],"The **Ramayana** was composed by sage **Valmiki**."],
+[["who wrote mahabharata"],"The **Mahabharata** is attributed to sage **Vyasa** (Veda Vyasa). It is one of the longest epics in the world."],
+[["who wrote discovery of india"],"**\"The Discovery of India\"** was written by **Jawaharlal Nehru** while he was in prison in 1942–46."],
+[["wings of fire"],"**\"Wings of Fire\"** is the autobiography of **Dr A. P. J. Abdul Kalam**, India's former President and missile scientist."],
+[["harry potter author","who wrote harry potter"],"The **Harry Potter** series was written by **J. K. Rowling**."],
+[["romeo and juliet"],"**Romeo and Juliet** was written by **William Shakespeare**, the English playwright also known for Hamlet, Macbeth and Othello."],
+[["invented the telephone","who invented telephone"],"The telephone was patented by **Alexander Graham Bell** in 1876."],
+[["invented the light bulb","who invented bulb"],"**Thomas Edison** developed the first practical, long-lasting electric light bulb in 1879 (many inventors contributed earlier designs)."],
+[["invented the aeroplane","invented the airplane","first flight"],"The **Wright brothers** (Orville and Wilbur Wright) made the first successful powered aeroplane flight on 17 December 1903."],
+[["father of computer"],"**Charles Babbage** is called the Father of the Computer for designing the Analytical Engine in the 1830s. **Alan Turing** is the father of modern computer science."],
+[["invented the internet","who invented internet","world wide web"],"The internet grew from ARPANET (1969). **Tim Berners-Lee** invented the **World Wide Web** in 1989 at CERN."],
+[["penicillin"],"**Penicillin**, the first widely used antibiotic, was discovered by **Alexander Fleming** in 1928."],
+[["theory of relativity","who gave relativity"],"The **theory of relativity** was given by **Albert Einstein** (special relativity 1905, general relativity 1915). His famous equation is **E = mc²**."],
+[["law of gravitation","discovered gravity"],"**Sir Isaac Newton** formulated the law of universal gravitation (1687) — famously inspired, as the story goes, by watching an apple fall."],
+[["theory of evolution","who gave evolution"],"The theory of **evolution by natural selection** was proposed by **Charles Darwin** in \"On the Origin of Species\" (1859)."],
+[["world war 2","second world war","ww2"],"**World War II** lasted from **1939 to 1945**, between the Allies and the Axis powers. It ended with Germany's surrender in May 1945 and Japan's in September 1945."],
+[["world war 1","first world war","ww1"],"**World War I** lasted from **1914 to 1918**."],
+[["gandhi birthday","mahatma gandhi born","gandhi jayanti"],"**Mahatma Gandhi** was born on **2 October 1869** in Porbandar, Gujarat. 2 October is celebrated as Gandhi Jayanti and the International Day of Non-Violence."],
+[["teachers day india"],"India celebrates **Teachers' Day on 5 September**, the birthday of Dr Sarvepalli Radhakrishnan."],
+[["childrens day india","children day india"],"India celebrates **Children's Day on 14 November**, Jawaharlal Nehru's birthday."],
+[["how many bones","bones in human body"],"An adult human has **206 bones**. Babies are born with about 300, many of which fuse as they grow."],
+[["how many teeth","teeth in human"],"An adult normally has **32 teeth** (including wisdom teeth). Children have 20 milk teeth."],
+[["colours of rainbow","colors of rainbow","rainbow colours"],"A rainbow has **7 colours**: Violet, Indigo, Blue, Green, Yellow, Orange, Red — remember **VIBGYOR**."],
+[["how many days in a year","days in a year"],"A normal year has **365 days**; a leap year (every 4 years, like 2024 and 2028) has **366 days**, with 29 February."],
+[["seconds in an hour","how many seconds"],"There are **3,600 seconds in an hour** (60 minutes × 60 seconds), 86,400 in a day."],
+[["players in cricket","cricket team players"],"A cricket team has **11 players** on the field. Football (soccer) also has 11 per team; basketball has 5; volleyball has 6."],
+[["olympics held","how often olympics"],"The **Olympic Games** are held every **4 years** (Summer and Winter Games alternate every 2 years). The first modern Olympics were in Athens in 1896."],
+[["study tips","how to study","study effectively"],"**Study tips that work:**\n\n- Study in focused 25–50 minute sessions with short breaks (Pomodoro).\n- **Active recall** — close the book and write what you remember.\n- Revise after 1 day, 1 week, 1 month (spaced repetition).\n- Teach the topic to someone else; gaps show up fast.\n- Sleep well — memory consolidates during sleep."],
+[["stay healthy","healthy lifestyle","health tips"],"**Basics of good health:**\n\n- Move daily — aim for 30+ minutes of activity.\n- Eat balanced meals, more vegetables and protein, less sugar and fried food.\n- Sleep 7–9 hours.\n- Drink enough water.\n- Avoid smoking; limit alcohol.\n\nFor any specific health problem, please see a doctor — I can't diagnose."],
+[["save money","money saving tips","how to save"],"**Saving money, simply:**\n\n- Pay yourself first — save a fixed % the day income arrives.\n- Track spending for one month; cut the top waste.\n- Build an emergency fund of 3–6 months' expenses.\n- Avoid high-interest debt; clear credit-card dues fully.\n- Invest long-term money (e.g. index funds/SIP) only after basics are covered."],
+[["time management","manage my time","be productive","productivity tips"],"**Time management that works:**\n\n- Write tomorrow's top 3 tasks tonight.\n- Do the hardest task first (\"eat the frog\").\n- Time-box work: 50 minutes focus, 10 break; phone away.\n- Say no to low-value commitments.\n- Review weekly: what worked, what didn't."],
+[["meaning of life"],"There's no single agreed answer — philosophers, religions and scientists all differ. A practical one many people like: **create meaning** through people you love, work that helps others, and curiosity about the world. What matters is the meaning you build."],
+[["who is god","does god exist"],"People answer this differently based on faith and philosophy, and there's no scientific proof either way. I respect all beliefs — if you'd like, I can explain what different religions and philosophers say about it."],
+[["your age","how old are you"],"I'm a chatbot, so I don't age — but I'm built on Suprit's latest project work, so consider me freshly made! Ask me anything."],
+[["are you human","are you real","are you ai"],"I'm **ChatX**, an AI chatbot built by Suprit — not a human. I answer from a built-in knowledge base, calculate maths exactly, and I'll tell you honestly when I don't know something."],
+[["history of india","indian history"],"**India's history in brief:**\n\n- **~2500 BCE** — Indus Valley Civilisation (Harappa, Mohenjo-daro)\n- **322 BCE** — Chandragupta Maurya founds the Mauryan Empire; Ashoka later spreads Buddhism\n- **320–550 CE** — Gupta period, often called India's golden age\n- **1526–1857** — Mughal Empire (Akbar, Shah Jahan who built the Taj Mahal)\n- **1857** — First War of Independence against British rule\n- **1947** — Independence on 15 August; **1950** — Constitution, Republic of India\n\nAsk me about any period or person for more detail."],
+[["first war of independence","revolt of 1857","sepoy mutiny"],"The **Revolt of 1857** is called India's First War of Independence. It began with sepoys at Meerut on 10 May 1857 and spread across northern India. Key figures include Rani Lakshmibai, Tantia Tope and Bahadur Shah Zafar."],
+[["dandi march","salt march"],"The **Dandi March (Salt March)** was led by Mahatma Gandhi in March–April **1930** — a 390 km walk from Sabarmati Ashram to Dandi to protest the British salt tax, a turning point in the freedom movement."],
+[["quit india"],"The **Quit India Movement** was launched by Mahatma Gandhi on **8 August 1942** with the slogan \"Do or Die\", demanding an end to British rule."],
+[["jallianwala"],"The **Jallianwala Bagh massacre** took place on **13 April 1919** in Amritsar, when British troops under General Dyer fired on a peaceful gathering, killing hundreds. It became a major turning point in India's freedom struggle."],
+[["taj mahal"],"The **Taj Mahal** in Agra was built by Mughal emperor **Shah Jahan** in memory of his wife Mumtaz Mahal. Construction began in 1632 and took about two decades. It is a UNESCO World Heritage Site and one of the New7Wonders of the World."],
+[["akbar"],"**Akbar** (1542–1605) was the third Mughal emperor, known for expanding the empire and for religious tolerance — he abolished the jizya tax and promoted dialogue between faiths."],
+[["ashoka"],"**Ashoka** was a Mauryan emperor (reigned ~268–232 BCE). After the bloody Kalinga War, he embraced Buddhism and spread messages of peace through rock and pillar edicts. India's national emblem is adapted from his Lion Capital."],
+[["mahatma gandhi","who was gandhi"],"**Mahatma Gandhi** (1869–1948), called the Father of the Nation in India, led the freedom movement through non-violence (ahimsa) and satyagraha — including the Dandi March (1930) and Quit India Movement (1942)."],
+[["apj abdul kalam","abdul kalam"],"**Dr A. P. J. Abdul Kalam** (1931–2015) was an Indian aerospace scientist known as the Missile Man of India, and President of India from 2002 to 2007. His autobiography is \"Wings of Fire\"."],
+[["swami vivekananda","vivekananda"],"**Swami Vivekananda** (1863–1902) was an Indian monk and philosopher who introduced Vedanta and Yoga to the West, famously at the Parliament of the World's Religions in Chicago in 1893."],
+[["mother teresa"],"**Mother Teresa** (1910–1997) was a Catholic nun who devoted her life to serving the poor in Kolkata through the Missionaries of Charity. She received the Nobel Peace Prize in 1979."],
+[["marie curie"],"**Marie Curie** (1867–1934) was a physicist and chemist who pioneered research on radioactivity and discovered polonium and radium. She is the only person to win Nobel Prizes in two different sciences (Physics and Chemistry)."],
+[["leonardo da vinci"],"**Leonardo da Vinci** (1452–1519) was an Italian artist and inventor of the Renaissance — painter of the **Mona Lisa** and The Last Supper, and a pioneer in anatomy, engineering and flight designs."],
+[["albert einstein","who was einstein"],"**Albert Einstein** (1879–1955) was a theoretical physicist who developed the theory of relativity (E = mc²) and won the Nobel Prize in Physics in 1921 for the photoelectric effect."],
+[["who was newton","isaac newton biography"],"**Sir Isaac Newton** (1643–1727) was an English physicist and mathematician who formulated the laws of motion and universal gravitation, and co-invented calculus. Ask me \"Newton laws\" for his three laws of motion."]
+];
+
+/* ---- Expanded knowledge: leaders, countries, science, India GK ---- */
+CAPITALS["north korea"]="Pyongyang";CAPITALS["hong kong"]="Hong Kong (special administrative region of China, not a country)";
+CURRENCIES["north korea"]="North Korean Won (KPW)";CURRENCIES["vietnam"]="Vietnamese Dong (VND)";
+CURRENCIES["philippines"]="Philippine Peso (PHP)";CURRENCIES["egypt"]="Egyptian Pound (EGP)";
+CURRENCIES["mexico"]="Mexican Peso (MXN)";CURRENCIES["argentina"]="Argentine Peso (ARS)";
+CURRENCIES["turkey"]="Turkish Lira (TRY)";CURRENCIES["iran"]="Iranian Rial (IRR)";
+CURRENCIES["iraq"]="Iraqi Dinar (IQD)";CURRENCIES["ukraine"]="Ukrainian Hryvnia (UAH)";
+CURRENCIES["poland"]="Polish Zloty (PLN)";CURRENCIES["sweden"]="Swedish Krona (SEK)";
+CURRENCIES["norway"]="Norwegian Krone (NOK)";CURRENCIES["denmark"]="Danish Krone (DKK)";
+
+var LEADERS={
+"india":{"president":"Droupadi Murmu (since 2022)","prime minister":"Narendra Modi (since 2014)","vice president":"C. P. Radhakrishnan (since 2025)"},
+"usa":{"president":"Donald Trump (since 2025)"},
+"uk":{"prime minister":"Keir Starmer (since 2024)","king":"King Charles III (since 2022)"},
+"france":{"president":"Emmanuel Macron (since 2017)"},
+"germany":{"chancellor":"Friedrich Merz (since 2025)","president":"Frank-Walter Steinmeier (since 2017)"},
+"china":{"president":"Xi Jinping (since 2013)"},
+"russia":{"president":"Vladimir Putin","prime minister":"Mikhail Mishustin (since 2020)"},
+"pakistan":{"president":"Asif Ali Zardari (since 2024)","prime minister":"Shehbaz Sharif (since 2024)"},
+"bangladesh":{"president":"Mohammed Shahabuddin (since 2023)"},
+"nepal":{"president":"Ram Chandra Poudel (since 2023)"},
+"sri lanka":{"president":"Anura Kumara Dissanayake (since 2024)","prime minister":"Harini Amarasuriya (since 2024)"},
+"japan":{"prime minister":"Sanae Takaichi (since 2025)"},
+"australia":{"prime minister":"Anthony Albanese (since 2022)"},
+"canada":{"prime minister":"Mark Carney (since 2025)"},
+"brazil":{"president":"Luiz Inácio Lula da Silva (since 2023)"},
+"south korea":{"president":"Lee Jae-myung (since 2025)"},
+"north korea":{"president":"Kim Jong Un is the Supreme Leader of North Korea (since 2011)"},
+"indonesia":{"president":"Prabowo Subianto (since 2024)"},
+"italy":{"prime minister":"Giorgia Meloni (since 2022)","president":"Sergio Mattarella (since 2015)"},
+"spain":{"prime minister":"Pedro Sánchez (since 2018)","king":"King Felipe VI (since 2014)"},
+"saudi arabia":{"king":"King Salman (since 2015); the Crown Prince and Prime Minister is Mohammed bin Salman"},
+"uae":{"president":"Mohamed bin Zayed Al Nahyan (since 2022)"},
+"turkey":{"president":"Recep Tayyip Erdoğan (since 2014)"},
+"egypt":{"president":"Abdel Fattah el-Sisi (since 2014)"},
+"south africa":{"president":"Cyril Ramaphosa (since 2018)"},
+"mexico":{"president":"Claudia Sheinbaum (since 2024)"},
+"argentina":{"president":"Javier Milei (since 2023)"},
+"ukraine":{"president":"Volodymyr Zelenskyy (since 2019)"},
+"iran":{"president":"Masoud Pezeshkian (since 2024)"},
+"malaysia":{"prime minister":"Anwar Ibrahim (since 2022)"},
+"singapore":{"prime minister":"Lawrence Wong (since 2024)","president":"Tharman Shanmugaratnam (since 2023)"},
+"new zealand":{"prime minister":"Christopher Luxon (since 2023)"},
+"sweden":{"prime minister":"Ulf Kristersson (since 2022)"},
+"norway":{"prime minister":"Jonas Gahr Støre (since 2021)"},
+"poland":{"president":"Karol Nawrocki (since 2025)","prime minister":"Donald Tusk (since 2023)"},
+"bhutan":{"prime minister":"Tshering Tobgay (since 2024)","king":"King Jigme Khesar Namgyel Wangchuck (since 2006)"},
+"maldives":{"president":"Mohamed Muizzu (since 2023)"},
+"philippines":{"president":"Ferdinand Marcos Jr. (since 2022)"},
+"vietnam":{"president":"Lương Cường (since 2024)"}
+};
+var CHIEF_MINISTERS={
+"uttar pradesh":"Yogi Adityanath","delhi":"Rekha Gupta","maharashtra":"Devendra Fadnavis",
+"bihar":"Nitish Kumar","west bengal":"Mamata Banerjee","tamil nadu":"M. K. Stalin",
+"karnataka":"Siddaramaiah","gujarat":"Bhupendra Patel","rajasthan":"Bhajan Lal Sharma",
+"madhya pradesh":"Mohan Yadav","punjab":"Bhagwant Mann","haryana":"Nayab Singh Saini",
+"kerala":"Pinarayi Vijayan","telangana":"Revanth Reddy","andhra pradesh":"N. Chandrababu Naidu",
+"assam":"Himanta Biswa Sarma","odisha":"Mohan Charan Majhi","chhattisgarh":"Vishnu Deo Sai",
+"jharkhand":"Hemant Soren","uttarakhand":"Pushkar Singh Dhami","himachal pradesh":"Sukhvinder Singh Sukhu",
+"goa":"Pramod Sawant","arunachal pradesh":"Pema Khandu","meghalaya":"Conrad Sangma",
+"tripura":"Manik Saha","sikkim":"Prem Singh Tamang","nagaland":"Neiphiu Rio",
+"manipur":"N. Biren Singh","mizoram":"Lalduhoma","jammu and kashmir":"Omar Abdullah"
+};
+var COUNTRY_INFO={
+"india":{lang:"Hindi and English are the official languages of the Union government; India has 22 scheduled languages",continent:"Asia",pop:"about 1.45 billion — the world's most populous country"},
+"china":{lang:"Mandarin Chinese",continent:"Asia",pop:"about 1.41 billion"},
+"usa":{lang:"English (de facto; no federal official language for most of its history)",continent:"North America",pop:"about 340 million"},
+"uk":{lang:"English",continent:"Europe",pop:"about 69 million"},
+"japan":{lang:"Japanese",continent:"Asia",pop:"about 124 million"},
+"france":{lang:"French",continent:"Europe",pop:"about 68 million"},
+"germany":{lang:"German",continent:"Europe",pop:"about 84 million"},
+"russia":{lang:"Russian",continent:"Europe and Asia (transcontinental)",pop:"about 144 million"},
+"pakistan":{lang:"Urdu (national) and English (official)",continent:"Asia",pop:"about 251 million"},
+"bangladesh":{lang:"Bengali (Bangla)",continent:"Asia",pop:"about 173 million"},
+"nepal":{lang:"Nepali",continent:"Asia",pop:"about 29 million"},
+"sri lanka":{lang:"Sinhala and Tamil",continent:"Asia",pop:"about 22 million"},
+"australia":{lang:"English (de facto)",continent:"Oceania / Australia",pop:"about 27 million"},
+"canada":{lang:"English and French",continent:"North America",pop:"about 41 million"},
+"brazil":{lang:"Portuguese",continent:"South America",pop:"about 216 million"},
+"south korea":{lang:"Korean",continent:"Asia",pop:"about 52 million"},
+"indonesia":{lang:"Indonesian (Bahasa Indonesia)",continent:"Asia",pop:"about 283 million"},
+"italy":{lang:"Italian",continent:"Europe",pop:"about 59 million"},
+"spain":{lang:"Spanish",continent:"Europe",pop:"about 48 million"},
+"uae":{lang:"Arabic",continent:"Asia",pop:"about 10 million"},
+"saudi arabia":{lang:"Arabic",continent:"Asia",pop:"about 34 million"},
+"singapore":{lang:"English, Malay, Mandarin and Tamil",continent:"Asia",pop:"about 6 million"},
+"thailand":{lang:"Thai",continent:"Asia",pop:"about 72 million"},
+"malaysia":{lang:"Malay (Bahasa Malaysia)",continent:"Asia",pop:"about 34 million"},
+"vietnam":{lang:"Vietnamese",continent:"Asia",pop:"about 101 million"},
+"egypt":{lang:"Arabic",continent:"Africa (and a small part in Asia)",pop:"about 116 million"},
+"south africa":{lang:"11 official languages, including Zulu, Xhosa, Afrikaans and English",continent:"Africa",pop:"about 63 million"},
+"mexico":{lang:"Spanish (de facto)",continent:"North America",pop:"about 130 million"},
+"argentina":{lang:"Spanish",continent:"South America",pop:"about 47 million"},
+"turkey":{lang:"Turkish",continent:"Asia and Europe (transcontinental)",pop:"about 87 million"},
+"iran":{lang:"Persian (Farsi)",continent:"Asia",pop:"about 91 million"},
+"new zealand":{lang:"English and Māori",continent:"Oceania",pop:"about 5.3 million"},
+"switzerland":{lang:"German, French, Italian and Romansh",continent:"Europe",pop:"about 8.9 million"},
+"netherlands":{lang:"Dutch",continent:"Europe",pop:"about 18 million"},
+"bhutan":{lang:"Dzongkha",continent:"Asia",pop:"about 0.8 million"},
+"maldives":{lang:"Dhivehi",continent:"Asia",pop:"about 0.5 million"},
+"afghanistan":{lang:"Pashto and Dari",continent:"Asia",pop:"about 42 million"},
+"myanmar":{lang:"Burmese",continent:"Asia",pop:"about 55 million"}
+};
+var STATE_LANG={"kerala":"Malayalam","tamil nadu":"Tamil","karnataka":"Kannada","andhra pradesh":"Telugu","telangana":"Telugu","maharashtra":"Marathi","gujarat":"Gujarati","punjab":"Punjabi","west bengal":"Bengali","odisha":"Odia","assam":"Assamese","goa":"Konkani","uttar pradesh":"Hindi","bihar":"Hindi","rajasthan":"Hindi","madhya pradesh":"Hindi","haryana":"Hindi","delhi":"Hindi and English","uttarakhand":"Hindi","himachal pradesh":"Hindi","chhattisgarh":"Hindi and Chhattisgarhi","jharkhand":"Hindi","tripura":"Bengali and Kokborok","sikkim":"Nepali, Sikkimese and Lepcha","meghalaya":"Khasi, Garo and English","mizoram":"Mizo and English","nagaland":"English","arunachal pradesh":"English","manipur":"Meitei (Manipuri)"};
+var PLACE_ALIASES={"indian":"india","american":"usa","britain":"uk","british":"uk","holland":"netherlands","dutch":"netherlands","chinese":"china","japanese":"japan","french":"france","german":"germany","russian":"russia","pakistani":"pakistan","bangladeshi":"bangladesh","nepali":"nepal","australian":"australia","canadian":"canada","korean":"south korea","arab emirates":"uae","emirates":"uae","up":"uttar pradesh","mp":"madhya pradesh","wb":"west bengal","tn":"tamil nadu","ap":"andhra pradesh","hp":"himachal pradesh"};
+
+Object.assign(CONCEPTS,{
+"water cycle":"The **water cycle** is how water keeps moving around Earth:\n\n- **Evaporation** — sun heats water in seas, rivers and lakes; it rises as vapour\n- **Condensation** — vapour cools and forms clouds\n- **Precipitation** — water falls back as rain or snow\n- **Collection** — it gathers in rivers, lakes, groundwater and seas, and the cycle repeats",
+"why is the sky blue":"The sky looks blue because of **scattering**. Sunlight looks white but contains all colours. Air molecules scatter short blue wavelengths much more than other colours (Rayleigh scattering), so blue light reaches your eyes from every direction. At sunset, light travels through more air, blue is scattered away, and you see reds and oranges.",
+"sky blue":"The sky looks blue because air molecules scatter blue sunlight more than other colours — this is called **Rayleigh scattering**. At sunset the light passes through more air, so red and orange remain.",
+"why are leaves green":"Leaves are green because of **chlorophyll**, the pigment plants use for photosynthesis. Chlorophyll absorbs red and blue light for energy and reflects green light — so leaves look green to us.",
+"newton laws":"**Newton's three laws of motion:**\n\n- **1st (Inertia):** An object stays at rest or keeps moving unless a force acts on it.\n- **2nd:** Force = mass × acceleration (**F = ma**).\n- **3rd:** Every action has an equal and opposite reaction — that's how rockets push themselves up.",
+"force":"A **force** is a push or pull that can change an object's speed, direction or shape. It is measured in **newtons (N)**. Formula: **Force = mass × acceleration (F = ma)**.",
+"energy":"**Energy** is the ability to do work, measured in joules. Main forms: kinetic (movement), potential (stored), heat, light, sound, electrical and chemical energy. Energy cannot be created or destroyed — only converted from one form to another.",
+"light":"**Light** is electromagnetic radiation our eyes can see. It travels at about **300,000 km per second** in vacuum, reflects off mirrors, bends (refracts) through lenses and water, and splits into 7 colours through a prism.",
+"sound":"**Sound** is a vibration that travels through air, water or solids — it cannot travel through vacuum. It moves at about **343 metres per second** in air. Pitch depends on frequency; loudness on amplitude.",
+"magnet":"A **magnet** attracts iron, nickel and cobalt. Every magnet has a north and south pole: like poles repel, opposite poles attract. Earth itself acts like a giant magnet, which is why compass needles point north.",
+"human body":"The **human body** is made of systems working together:\n\n- **Skeletal** — 206 bones for support\n- **Muscular** — movement\n- **Digestive** — breaks food into energy\n- **Respiratory** — lungs take in oxygen\n- **Circulatory** — heart pumps blood everywhere\n- **Nervous** — brain and nerves control everything\n\nAsk me about the heart, brain, blood or digestion for detail.",
+"heart":"The **heart** is a muscular pump with 4 chambers (2 atria, 2 ventricles). It beats about 60–100 times a minute at rest, pumping blood that carries oxygen and nutrients to the whole body. The left side pumps to the body; the right side pumps to the lungs.",
+"brain":"The **brain** is the control centre of the body — it handles thinking, memory, emotions and movement. It has about **86 billion neurons** and uses roughly 20% of the body's energy, even though it is only about 2% of body weight.",
+"blood":"**Blood** carries oxygen, nutrients and waste around the body. It contains:\n\n- **Red blood cells** — carry oxygen (using haemoglobin)\n- **White blood cells** — fight infection\n- **Platelets** — help clotting\n- **Plasma** — the liquid part\n\nMain blood groups: A, B, AB and O, each positive or negative. O-negative is the universal donor type.",
+"digestion":"**Digestion** breaks food into nutrients the body can absorb:\n\n- **Mouth** — chewing + saliva starts breaking starch\n- **Stomach** — acid and enzymes churn food\n- **Small intestine** — most nutrients are absorbed into blood\n- **Large intestine** — water is absorbed; waste is formed",
+"respiration":"**Respiration** has two meanings:\n\n- **Breathing** — lungs take in oxygen and release carbon dioxide\n- **Cellular respiration** — cells use oxygen to release energy from glucose: `glucose + oxygen → energy + CO₂ + water`",
+"states of matter":"Matter mainly exists in three states:\n\n- **Solid** — fixed shape and volume (ice, wood)\n- **Liquid** — fixed volume, takes the container's shape (water)\n- **Gas** — expands to fill space (air, steam)\n\nHeating or cooling can change one state into another — ice melts to water, water boils to steam.",
+"acid":"An **acid** is a substance with pH below 7 that tastes sour and turns blue litmus red — like lemon juice (citric acid) and vinegar (acetic acid). A **base/alkali** has pH above 7, like soap and baking soda. pH 7 is neutral, like pure water.",
+"ph scale":"The **pH scale** measures acidity from 0 to 14:\n\n- **Below 7** — acidic (lemon juice ~2, vinegar ~3)\n- **7** — neutral (pure water)\n- **Above 7** — alkaline/basic (soap ~9–10, bleach ~13)",
+"periodic table":"The **periodic table** arranges all known chemical elements by atomic number. It has 118 elements. Rows are periods, columns are groups with similar properties. Hydrogen (H, 1) is first; familiar ones: oxygen O (8), carbon C (6), iron Fe (26), gold Au (79).",
+"earth rotation":"Earth **rotates** on its axis once in about 24 hours — that causes day and night. Earth **revolves** around the Sun once in about 365¼ days — with the tilt of its axis (23.5°), that causes the seasons.",
+"seasons":"**Seasons** happen because Earth's axis is tilted by 23.5°. As Earth orbits the Sun, each hemisphere gets more direct sunlight for part of the year — that's its summer — and less for the opposite part — its winter. When it's summer in India (Northern Hemisphere), it's winter in Australia.",
+"moon phases":"The **Moon** doesn't make its own light — we see sunlight reflecting off it. As it orbits Earth in about 27.3 days, the lit part we see changes: new moon → crescent → half → gibbous → full moon, then back. A full cycle takes about 29.5 days.",
+"eclipse":"An **eclipse** happens when one body blocks sunlight from another:\n\n- **Solar eclipse** — the Moon comes between the Sun and Earth; day briefly darkens. Never look directly at the Sun during it.\n- **Lunar eclipse** — Earth comes between the Sun and Moon; the Moon turns reddish.",
+"tides":"**Tides** are the daily rise and fall of sea level, caused mainly by the Moon's gravity pulling on Earth's oceans, with a smaller effect from the Sun. Most coasts get two high tides and two low tides a day.",
+"volcano":"A **volcano** is an opening in Earth's crust where molten rock (magma), ash and gases erupt. Underground it's called magma; once it flows on the surface, it's lava. The Pacific 'Ring of Fire' has most of the world's volcanoes.",
+"earthquake":"An **earthquake** is shaking of the ground when rock deep underground suddenly slips along a fault, releasing energy as seismic waves. Strength is measured on the **Richter / moment magnitude scale**. During one: drop, cover, and hold on — stay away from glass and heavy furniture.",
+"greenhouse effect":"The **greenhouse effect** is how gases like carbon dioxide and methane trap heat in Earth's atmosphere, keeping the planet warm enough for life. Burning fossil fuels adds extra CO₂, strengthening the effect and causing global warming.",
+"ozone layer":"The **ozone layer** in the stratosphere absorbs most of the Sun's harmful ultraviolet (UV) radiation. Chemicals called CFCs damaged it, creating the Antarctic ozone hole; after the Montreal Protocol banned CFCs, it is slowly recovering.",
+"vitamins":"**Vitamins** are nutrients the body needs in small amounts:\n\n- **A** — eyesight (carrots, leafy greens)\n- **B group** — energy and nerves\n- **C** — immunity (citrus fruits, amla)\n- **D** — bones; made in skin by sunlight\n- **E** — protects cells\n- **K** — blood clotting",
+"protein":"**Proteins** are the body's building blocks — for muscles, enzymes, hormones and immunity. Good sources: dal, chickpeas, paneer, milk, eggs, chicken, fish, soy and nuts. A common target is roughly 0.8–1.6 g per kg of body weight per day depending on activity.",
+"cpu":"**CPU (Central Processing Unit)** is the brain of a computer — it executes program instructions and does calculations. Its speed is measured in gigahertz (GHz), and modern CPUs have multiple cores that work in parallel.",
+"ram":"**RAM (Random Access Memory)** is a computer's fast, temporary working memory. Apps you're using live in RAM; when power goes off, RAM clears. More RAM means smoother multitasking. It is different from storage (SSD/HDD), which keeps files permanently.",
+"rom":"**ROM (Read-Only Memory)** stores permanent startup instructions (firmware) that a device needs when it switches on. Unlike RAM, ROM keeps its data without power.",
+"software":"**Software** is the set of programs and instructions that tell a computer what to do — apps, operating systems, browsers. **Hardware** is the physical parts you can touch — CPU, screen, keyboard. Software is the mind; hardware is the body.",
+"hardware":"**Hardware** means the physical parts of a computer — CPU, RAM, storage, motherboard, screen, keyboard. **Software** is the programs that run on it. You can touch hardware; you can only use software.",
+"algorithm":"An **algorithm** is a step-by-step set of instructions to solve a problem — like a recipe. Example for making tea: boil water, add tea leaves, add milk and sugar, strain, serve. Good algorithms are clear, finite and efficient.",
+"binary":"**Binary** is the number system computers use, with only two digits: 0 and 1. Each digit is a **bit**; 8 bits make a **byte**. Example: decimal 5 = binary 101. Ask me \"25 in binary\" and I'll convert any number.",
+"http":"**HTTP (HyperText Transfer Protocol)** is how browsers and servers exchange web pages. **HTTPS** is the secure version — data is encrypted, which is why you should only enter passwords or card details on HTTPS sites (look for the padlock).",
+"url":"A **URL (Uniform Resource Locator)** is a web address, like `https://www.example.com/page`. It has parts: protocol (https), domain (example.com) and path (/page).",
+"www":"**WWW** stands for **World Wide Web** — the system of linked web pages and websites invented by Tim Berners-Lee in 1989. The web runs on the internet, but the internet is bigger (it also carries email, apps and calls).",
+"programming language":"A **programming language** is how humans give instructions to computers — Python, Java, JavaScript, C++ and so on. Each has syntax (grammar) and strengths: Python for AI and scripting, JavaScript for the web, Java for large systems and Android.",
+"full stack":"**Full-stack development** means building both sides of an app:\n\n- **Frontend** — what users see (HTML, CSS, JavaScript, React)\n- **Backend** — server logic, APIs and databases (Node, Python, Java, SQL)\n\nSuprit's skills cover the basics of both sides.",
+"frontend":"The **frontend** is the part of an app users see and touch — screens, buttons, forms — built with HTML, CSS and JavaScript (often React). The **backend** behind it handles data, logic and security.",
+"backend":"The **backend** is the server side of an app — business logic, APIs, authentication and databases. Users never see it directly, but it powers everything the frontend shows.",
+"devops":"**DevOps** combines software development and IT operations — automating building, testing and deploying apps (CI/CD), managing servers and cloud infrastructure, so releases are faster and more reliable.",
+"fibre":"**Fibre** (fiber) is the part of plant food your body can't digest — it keeps digestion smooth, feeds gut bacteria and helps control sugar and cholesterol. Sources: whole grains, dal, vegetables, fruits with skin, nuts and seeds.",
+"science":"**Science** is the systematic study of the natural world through observation and experiments. Its main branches: **physics** (matter and energy), **chemistry** (substances and reactions), **biology** (living things), plus earth and space science. Ask me to explain any topic — gravity, atoms, photosynthesis, the water cycle…",
+"maths":"**Maths** is the study of numbers, shapes, patterns and logic. I can calculate for you — try \"15% of 2400\", \"solve 2x + 4 = 10\", \"square root of 144\", \"table of 17\", or \"convert 10 km to miles\".",
+"mathematics":"**Mathematics** is the study of numbers, shapes, patterns and logic. I can calculate for you — try \"15% of 2400\", \"solve 2x + 4 = 10\", \"square root of 144\", or \"convert 10 km to miles\".",
+"pi value":"**π (pi) ≈ 3.14159** — the ratio of a circle's circumference to its diameter. It is an irrational number: its decimals go on forever without repeating.",
+"prime number":"A **prime number** is a whole number greater than 1 that has exactly two factors: 1 and itself. First primes: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29. Ask me \"is 97 prime?\" to check any number.",
+"bodmas":"**BODMAS** is the order of operations in maths: **B**rackets, **O**rders (powers/roots), **D**ivision, **M**ultiplication, **A**ddition, **S**ubtraction. Example: 2 + 3 × 4 = 2 + 12 = 14, not 20.",
+"percentage":"A **percentage** means 'out of 100'. To find x% of a number: number × x ÷ 100. Example: 15% of 2400 = 2400 × 15 ÷ 100 = 360. Give me any percentage question and I'll solve it with working.",
+"rain":"**Rain** happens through the water cycle: the Sun evaporates water from seas, lakes and land; the vapour rises, cools and condenses into tiny droplets that form clouds; when droplets grow heavy enough, gravity pulls them down as rain.",
+"ram and rom":"**RAM vs ROM:**\n\n- **RAM (Random Access Memory)** — fast, temporary working memory for apps in use; clears when power goes off.\n- **ROM (Read-Only Memory)** — permanent storage for startup firmware; keeps data without power.\n\nRAM is your desk while working; ROM is the printed instruction book that never changes.",
+"capital punishment":"**Capital punishment** means the death penalty — a court sentencing a person to death for the most serious crimes. In India it is given only in the 'rarest of rare' cases."
+});
+
+QA.push(
+[["vice president of india"],"As of 2026, **C. P. Radhakrishnan** is the Vice President of India (since 2025). The Vice President is also the Chairperson of the Rajya Sabha."],
+[["chief minister of uttar pradesh"],"As of 2026, **Yogi Adityanath** is the Chief Minister of Uttar Pradesh (since 2017). Ask me about any state — for example, \"Chief Minister of Delhi?\""],
+[["who is narendra modi","narendra modi"],"**Narendra Modi** is the Prime Minister of India (since 2014), leader of the BJP. He was earlier the Chief Minister of Gujarat (2001–2014)."],
+[["who is droupadi murmu","droupadi murmu"],"**Droupadi Murmu** is the President of India (since 2022) — the first person from a tribal community, and the second woman, to hold the post. She was earlier Governor of Jharkhand."],
+[["parliament of india","indian parliament"],"India's **Parliament** has two houses:\n\n- **Lok Sabha** (House of the People) — 543 elected members, 5-year term\n- **Rajya Sabha** (Council of States) — up to 250 members\n\nThe President of India is also part of Parliament."],
+[["lok sabha seats","members of lok sabha"],"The **Lok Sabha** has **543 elected members**. A party or alliance needs 272 seats for a majority."],
+[["rajya sabha seats","members of rajya sabha"],"The **Rajya Sabha** can have up to **250 members** (238 elected by state legislatures + 12 nominated by the President). Members serve 6-year terms."],
+[["fundamental rights"],"India's Constitution gives citizens **6 Fundamental Rights** (Articles 12–35):\n\n- Right to Equality\n- Right to Freedom\n- Right against Exploitation\n- Right to Freedom of Religion\n- Cultural and Educational Rights\n- Right to Constitutional Remedies"],
+[["isro"],"**ISRO (Indian Space Research Organisation)**, founded in 1969 and headquartered in Bengaluru, is India's space agency. Famous missions: **Chandrayaan-3** (first soft landing near the Moon's south pole, 2023), **Mangalyaan** (Mars orbiter, 2013) and **Aditya-L1** (Sun mission)."],
+[["chandrayaan"],"**Chandrayaan-3** landed near the Moon's south pole on **23 August 2023**, making India the first country to soft-land in that region and the fourth to land on the Moon. 23 August is celebrated as National Space Day in India."],
+[["first indian in space"],"**Rakesh Sharma** was the first Indian in space — he flew aboard the Soviet Soyuz T-11 in **1984**."],
+[["first woman ips","kiran bedi"],"**Kiran Bedi** became India's first woman IPS officer in 1972."],
+[["first indian nobel","india first nobel prize"],"**Rabindranath Tagore** was the first Indian (and first Asian) to win a Nobel Prize — Literature, in 1913, for Gitanjali."],
+[["national emblem of india"],"India's national emblem is adapted from the **Lion Capital of Ashoka** at Sarnath — three lions visible, with 'Satyameva Jayate' (Truth Alone Triumphs) below."],
+[["satyameva jayate"],"**Satyameva Jayate** means 'Truth Alone Triumphs'. It is India's national motto, taken from the Mundaka Upanishad, and appears below the national emblem."],
+[["longest river in india","india longest river"],"The **Ganga** (about 2,525 km) is India's longest river. It originates from the Gangotri glacier in Uttarakhand and flows into the Bay of Bengal."],
+[["largest dam in india","highest dam in india"],"The **Tehri Dam** in Uttarakhand is India's highest dam (260.5 m). The **Hirakud Dam** in Odisha is one of the longest earthen dams in the world."],
+[["highest peak in india","tallest peak india"],"**Kangchenjunga** (8,586 m, Sikkim–Nepal border) is the highest peak in India and the third-highest mountain in the world."],
+[["largest lake in india"],"**Wular Lake** in Jammu and Kashmir is India's largest freshwater lake. **Chilika Lake** in Odisha is India's largest coastal lagoon."],
+[["indian currency","india currency name"],"India's currency is the **Indian Rupee (₹, INR)**, issued by the Reserve Bank of India (RBI). ₹1 = 100 paise."],
+[["rbi","reserve bank of india"],"The **Reserve Bank of India (RBI)** is India's central bank, established in 1935. It issues currency, sets interest rates (repo rate) and regulates banks."],
+[["indian flag","tiranga","flag of india"],"India's flag, the **Tiranga**, has three bands: saffron (courage and sacrifice), white (truth and peace) with the navy-blue Ashoka Chakra (24 spokes, movement and progress), and green (prosperity). It was adopted on 22 July 1947."],
+[["ashoka chakra spokes","spokes in ashoka chakra"],"The **Ashoka Chakra** on India's flag has **24 spokes**."],
+[["states and union territories","union territories in india"],"India has **28 states and 8 Union Territories**: Andaman and Nicobar Islands, Chandigarh, Dadra and Nagar Haveli and Daman and Diu, Delhi, Jammu and Kashmir, Ladakh, Lakshadweep, and Puducherry."],
+[["smallest state in india"],"**Goa** is India's smallest state by area. By population, **Sikkim** is the smallest state."],
+[["most populous state"],"**Uttar Pradesh** is India's most populous state (about 24 crore people) — more populous than most countries."],
+[["freedom fighters of india","indian freedom fighters"],"Famous Indian freedom fighters include **Mahatma Gandhi, Bhagat Singh, Subhas Chandra Bose, Rani Lakshmibai, Sardar Vallabhbhai Patel, Jawaharlal Nehru, B. R. Ambedkar, Chandra Shekhar Azad, Sukhdev, Rajguru and Sarojini Naidu**. Ask me about any of them."],
+[["bhagat singh"],"**Bhagat Singh** (1907–1931) was a revolutionary freedom fighter, hanged by the British at age 23 along with Sukhdev and Rajguru on 23 March 1931 — observed as Shaheed Diwas (Martyrs' Day)."],
+[["subhas chandra bose","netaji"],"**Subhas Chandra Bose** (1897–1945), called Netaji, founded the Indian National Army (Azad Hind Fauj) to fight British rule. His slogan: 'Give me blood, and I shall give you freedom.' His birthday, 23 January, is Parakram Diwas."],
+[["sardar patel","vallabhbhai patel"],"**Sardar Vallabhbhai Patel** (1875–1950), the 'Iron Man of India', united 562 princely states into India after independence. The Statue of Unity in Gujarat, the world's tallest statue (182 m), honours him."],
+[["statue of unity"],"The **Statue of Unity** in Gujarat is the world's tallest statue — **182 metres** — honouring Sardar Vallabhbhai Patel. It was inaugurated in 2018."],
+[["br ambedkar","b r ambedkar","ambedkar"],"**Dr B. R. Ambedkar** (1891–1956) chaired the committee that drafted India's Constitution and is called its Father. A jurist, economist and social reformer, he fought caste discrimination and later embraced Buddhism."],
+[["united nations","un founded","uno"],"The **United Nations (UN)** was founded on 24 October **1945**, after World War II, to maintain peace and cooperation. Its headquarters is in New York, and it has 193 member states."],
+[["who headquarters","world health organization"],"The **World Health Organization (WHO)** is the UN's health agency, headquartered in **Geneva, Switzerland**, founded in 1948."],
+[["nobel prize"],"The **Nobel Prizes** are awarded every year (10 December, Alfred Nobel's death anniversary) for Physics, Chemistry, Medicine, Literature, Peace and Economics. Alfred Nobel, a Swedish inventor of dynamite, founded them in his will."],
+[["cricket world cup india won","india won cricket world cup"],"India has won the men's ODI Cricket World Cup **twice — 1983** (Kapil Dev's team) **and 2011** (MS Dhoni's team). India also won the T20 World Cup in 2007 and 2024, and the Champions Trophy in 2013 and 2025."],
+[["football world cup winner","fifa world cup"],"Argentina won the FIFA Football World Cup in **2022** (Qatar), beating France in the final. Brazil has won it the most times — 5."],
+[["first olympic medal india","india first olympic"],"India's first Olympic medal came in **1900** (Norman Pritchard, athletics, silver). The first individual gold was **Abhinav Bindra** in shooting at Beijing 2008."],
+[["chess world champion india","gukesh"],"**D. Gukesh** became the World Chess Champion in 2024 at age 18 — the youngest undisputed champion in history. Viswanathan Anand is India's other chess legend, a five-time world champion."],
+[["chemical formula of water","formula of water","h2o"],"The chemical formula of water is **H₂O** — two hydrogen atoms and one oxygen atom."],
+[["chemical formula of carbon dioxide","formula of co2"],"Carbon dioxide is **CO₂** — one carbon atom and two oxygen atoms. Plants absorb it for photosynthesis; excess CO₂ in the air drives climate change."],
+[["gas plants absorb","gas needed for photosynthesis"],"Plants absorb **carbon dioxide (CO₂)** from the air for photosynthesis and release **oxygen (O₂)**."],
+[["gas we breathe","gas needed for breathing"],"We breathe in **oxygen** (about 21% of air) and breathe out carbon dioxide. Air is mostly **nitrogen** (about 78%)."],
+[["most abundant gas","gas most in atmosphere"],"**Nitrogen** is the most abundant gas in Earth's atmosphere — about **78%**. Oxygen is about 21%, argon about 0.9%, and carbon dioxide about 0.04%."],
+[["hardest substance","hardest natural substance"],"**Diamond** is the hardest naturally occurring substance — it's pure carbon arranged in a strong crystal structure."],
+[["metal liquid at room temperature","liquid metal"],"**Mercury** is the only metal that is liquid at room temperature. Bromine is the only non-metal liquid at room temperature."],
+[["lightest gas","lightest element"],"**Hydrogen** is the lightest element and the most abundant element in the universe."],
+[["powerhouse of the cell","mitochondria"],"The **mitochondria** is called the powerhouse of the cell because it produces most of the cell's energy (ATP)."],
+[["largest organ","biggest organ human"],"The **skin** is the largest organ of the human body. The largest internal organ is the **liver**."],
+[["normal body temperature","human body temperature"],"Normal human body temperature is about **37°C (98.6°F)**."],
+[["how many hours sleep","sleep hours"],"Most adults need **7–9 hours** of sleep a night; teenagers need 8–10 hours."],
+[["earth age","age of earth","how old is earth"],"Earth is about **4.54 billion years** old. The universe is about 13.8 billion years old."],
+[["sun is a star","what is the sun"],"The **Sun** is a star — a huge ball of hot gas (mostly hydrogen and helium) about 1.39 million km wide. About 1.3 million Earths could fit inside it."],
+[["moon landing india","india moon landing"],"India's **Chandrayaan-3** soft-landed near the Moon's south pole on **23 August 2023** — a world first for that region."],
+[["equator"],"The **equator** is the imaginary line around Earth's middle (0° latitude), dividing it into Northern and Southern Hemispheres. Places near it are hot all year."],
+[["latitude longitude","latitude and longitude"],"**Latitude** measures distance north or south of the equator (0°–90°). **Longitude** measures distance east or west of the Prime Meridian at Greenwich, London (0°–180°). Together they pinpoint any place on Earth."],
+[["ist full form","indian standard time"],"**IST** is **Indian Standard Time** — UTC+5:30, based on 82.5°E longitude passing near Mirzapur, Uttar Pradesh."],
+[["seven wonders","wonders of the world"],"The New7Wonders of the World are: the **Taj Mahal** (India), Great Wall of China, Petra (Jordan), Christ the Redeemer (Brazil), Machu Picchu (Peru), Chichen Itza (Mexico) and the Colosseum (Italy)."],
+[["capital city of india","india capital city"],"The capital of India is **New Delhi**."],
+[["president house india","rashtrapati bhavan"],"**Rashtrapati Bhavan** in New Delhi is the official residence of the President of India — one of the largest residences of a head of state in the world."],
+[["how many colours in rainbow","rainbow colours count"],"A rainbow has **7 colours**: Violet, Indigo, Blue, Green, Yellow, Orange, Red — **VIBGYOR**."],
+[["days in february","february days"],"February has **28 days** in a normal year and **29 days** in a leap year."],
+[["months with 31 days","31 days months"],"Months with 31 days: **January, March, May, July, August, October, December**. Trick: knuckles — raised knuckles are 31-day months."],
+[["first computer programmer","ada lovelace"],"**Ada Lovelace** (1815–1852) is regarded as the first computer programmer — she wrote an algorithm for Charles Babbage's Analytical Engine in the 1840s."],
+[["google founded","who founded google"],"**Google** was founded in 1998 by **Larry Page and Sergey Brin**, PhD students at Stanford University."],
+[["microsoft founded","who founded microsoft"],"**Microsoft** was founded in 1975 by **Bill Gates and Paul Allen**."],
+[["apple founded","who founded apple"],"**Apple** was founded in 1976 by **Steve Jobs, Steve Wozniak and Ronald Wayne**."],
+[["amazon founded","who founded amazon"],"**Amazon** was founded in 1994 by **Jeff Bezos**, starting as an online bookstore."],
+[["india population","population of india"],"India's population is **about 1.45 billion (145 crore)** — the largest in the world since 2023, ahead of China."],
+[["world population","population of world"],"World population is **about 8.2 billion** people."],
+[["largest democracy"],"**India** is the world's largest democracy, with over 96 crore eligible voters."],
+[["fastest train in india","vande bharat"],"The **Vande Bharat Express** is India's fastest operational train series, with a top speed of 180 km/h (running speeds are lower on most routes)."],
+[["longest train route india","longest train journey india"],"The **Vivek Express** from Dibrugarh (Assam) to Kanyakumari (Tamil Nadu) is India's longest train route — about 4,189 km."],
+[["biggest festival india","diwali festival"],"**Diwali**, the festival of lights, is one of India's biggest festivals, celebrating the victory of light over darkness. Other major festivals: Holi, Eid, Christmas, Durga Puja, Ganesh Chaturthi, Pongal and Onam."],
+[["holi festival"],"**Holi** is the festival of colours, celebrated in spring (Phalguna, usually March). It marks the victory of good over evil (Holika Dahan) and the arrival of spring."],
+[["yoga day","international yoga day"],"**International Day of Yoga** is celebrated on **21 June** every year, recognised by the United Nations in 2014 on India's proposal."],
+[["salary of president of india","president salary india"],"The President of India receives a salary of **₹5 lakh per month** (plus official residence, staff and other facilities)."],
+[["salary of prime minister of india","prime minister salary india","pm salary"],"The Prime Minister of India receives about **₹2.8 lakh per month** in salary and allowances combined (plus official residence and facilities)."],
+[["burj khalifa"],"The **Burj Khalifa** in Dubai is the world's tallest building — **828 metres** (2,717 ft) with 163 floors, completed in 2010."],
+[["age of narendra modi","narendra modi born","modi birthday"],"**Narendra Modi** was born on **17 September 1950** in Vadnagar, Gujarat. He has been Prime Minister of India since 2014."],
+[["age of droupadi murmu","droupadi murmu born"],"**Droupadi Murmu** was born on **20 June 1958** in Odisha. She has been President of India since 2022."],
+[["cgpa full form","what is cgpa"],"**CGPA** stands for **Cumulative Grade Point Average** — the average of grade points across all semesters, usually on a 10-point scale in India. Multiply by 9.5 for an approximate percentage."],
+[["who is the president","president name"],"Assuming you mean India: as of 2026, the **President of India is Droupadi Murmu** (since 2022). Ask me about any country — \"President of USA?\", \"President of France?\""],
+[["term of president of india","president tenure india","how long president term"],"The President of India serves a **5-year term** and can be re-elected. The President is elected by an electoral college of MPs and MLAs, not directly by the public."],
+[["powers of president of india","president power india"],"The President of India is the constitutional head of state and Supreme Commander of the Armed Forces. Powers include appointing the Prime Minister and Governors, giving assent to bills, issuing ordinances, and granting pardons — mostly exercised on the advice of the Council of Ministers."],
+[["minimum age president india","age limit president india"],"To become President of India, a person must be a citizen of India, at least **35 years old**, and eligible to be elected to the Lok Sabha."]
+);
+
+/* ---- Question understanding: normalise Hinglish, synonyms, plurals ---- */
+var SYN={"bharat":"india","hindustan":"india","rashtrapati":"president","rajdhani":"capital","mudra":"currency","desh":"country","rajya":"state","nadi":"river","parvat":"mountain","pahad":"mountain","samudra":"ocean","vigyan":"science","ganit":"maths","kaun":"who","kya":"what","kahan":"where","kab":"when","kyun":"why","kyu":"why","kaise":"how","kitne":"many","kitni":"many","kitna":"many","hai":"is","hain":"is","tha":"was","thi":"was","ke":"","ki":"","ka":"","ko":"","mein":"in","aur":"and","bhi":"also","biggest":"largest","tallest":"highest","quickest":"fastest","tiniest":"smallest","written":"wrote","author":"wrote","inventor":"invented","invention":"invented","discoverer":"discovered","discovery":"discovered","situated":"located","colour":"color","favourite":"favorite","centre":"center","pm":"prime minister","cm":"chief minister","vp":"vice president","maths":"maths","math":"maths"};
+function normalizeText(s){
+  s=" "+String(s).toLowerCase().replace(/[?!.,;:'"()\[\]]/g," ").replace(/\s+/g," ").trim()+" ";
+  var phrases=[[" pradhan mantri "," prime minister "],[" mukhya mantri "," chief minister "],[" mukhyamantri "," chief minister "],[" up rashtrapati "," vice president "],[" kaun hai "," who is "],[" kya hai "," what is "],[" kahan hai "," where is "],[" kaise ho "," how are you "],[" tell me about "," "],[" please tell me "," "],[" please "," "],[" batao "," "],[" bataiye "," "],[" bata do "," "],[" do you know "," "],[" can you tell me "," "],[" i want to know "," "],[" mujhe batao "," "]];
+  phrases.forEach(function(p){s=s.split(p[0]).join(p[1]);});
+  var out=s.trim().split(/\s+/).filter(Boolean).map(function(t){
+    if(SYN.hasOwnProperty(t))return SYN[t];
+    if(t.length>4&&t.charAt(t.length-1)==="s"&&!/(ss|us|is)$/.test(t))t=t.slice(0,-1);
+    return t;
+  }).filter(Boolean).join(" ");
+  return " "+out+" ";
+}
+function qTokens(q){return q.trim().split(/\s+/).filter(Boolean);}
+var STOP={"who":1,"what":1,"is":1,"are":1,"the":1,"of":1,"in":1,"on":1,"a":1,"an":1,"to":1,"for":1,"me":1,"tell":1,"about":1,"how":1,"many":1,"much":1,"do":1,"does":1,"did":1,"was":1,"were":1,"when":1,"where":1,"which":1,"name":1,"give":1,"list":1,"please":1};
+function phraseTokens(p){
+  return qTokens(normalizeText(p)).filter(function(t){return !STOP[t];});
+}
+function allPresent(tokens,set){
+  return tokens.length>0&&tokens.every(function(t){return set[t];});
+}
+function detectPlace(q,map){
+  var best=null;
+  for(var k in map){
+    var nk=normalizeText(k).trim();
+    if(nk&&q.indexOf(" "+nk+" ")>-1&&(!best||nk.length>normalizeText(best).trim().length))best=k;
+  }
+  if(best)return best;
+  for(var a in PLACE_ALIASES){
+    if(map.hasOwnProperty(PLACE_ALIASES[a])&&q.indexOf(" "+normalizeText(a).trim()+" ")>-1)return PLACE_ALIASES[a];
+  }
+  return null;
+}
+function fuzzyQA(q){
+  var set={};qTokens(q).forEach(function(t){set[t]=1;});
+  var best=null,bestScore=0;
+  for(var i=0;i<QA.length;i++){
+    for(var j=0;j<QA[i][0].length;j++){
+      var toks=phraseTokens(QA[i][0][j]);
+      if(toks.length===1&&toks[0].length<4)continue;
+      if(allPresent(toks,set)&&toks.length>bestScore){bestScore=toks.length;best=QA[i][1];}
+    }
+  }
+  return best?{text:best,score:bestScore}:null;
+}
+function fuzzyConcept(q){
+  var set={};qTokens(q).forEach(function(t){set[t]=1;});
+  var best=null,bestScore=0,bestLen=0;
+  for(var k in CONCEPTS){
+    var toks=phraseTokens(k);
+    if(toks.length===1&&toks[0].length<2)continue;
+    if(allPresent(toks,set)&&(toks.length>bestScore||(toks.length===bestScore&&k.length>bestLen))){
+      bestScore=toks.length;bestLen=k.length;best=CONCEPTS[k];
+    }
+  }
+  return best?{text:best,score:bestScore}:null;
+}
+
+function titleCase(s){
+  if(s==='uk')return 'UK'; if(s==='usa')return 'USA'; if(s==='uae')return 'UAE';
+  return s.replace(/\b\w/g,function(c){return c.toUpperCase();});
+}
+function findKey(q,map){return detectPlace(q,map);}
+function knowledgeAnswer(q){
+  var state=detectPlace(q,STATE_CAPITALS);
+  var country=detectPlace(q,CAPITALS);
+  var CANON={"america":"usa","united states":"usa","england":"uk","united kingdom":"uk","united arab emirates":"uae"};
+  if(country&&CANON[country])country=CANON[country];
+  // a state name inside a country question ("capital of india") must not win;
+  // only treat it as a state when no country is named, or the state is longer
+  if(state&&country&&state.length<=country.length&&q.indexOf(' india ')>-1)state=null;
+  var capAsk=has(q,[' capital '])&&!has(q,['punishment']);
+  var curAsk=has(q,[' currency ','money used']);
+  var langAsk=has(q,[' language ','languages spoken','spoken in']);
+  var popAsk=has(q,[' population ','how many people live']);
+  var contAsk=has(q,[' continent ']);
+
+  /* Leaders: president / prime minister / chief minister / king / chancellor,
+     in any word order, English or Hinglish */
+  var role=null;
+  if(has(q,['vice president']))role='vice president';
+  else if(has(q,['chief minister']))role='chief minister';
+  else if(has(q,['prime minister']))role='prime minister';
+  else if(has(q,[' president ']))role='president';
+  else if(has(q,[' chancellor ']))role='chancellor';
+  else if(has(q,[' king ']))role='king';
+  else if(has(q,[' queen ']))role='queen';
+  var firstAsk=has(q,[' first ']);
+  var detailAsk=has(q,['salary',' age ','born','birthday','wife','husband','height',' house ','residence','education','qualification','power','term','tenure']);
+  if(role&&!firstAsk&&!detailAsk){
+    if(role==='chief minister'){
+      if(state&&CHIEF_MINISTERS[state])
+        return "As of 2026, the Chief Minister of **"+titleCase(state)+"** is **"+CHIEF_MINISTERS[state]+"**.";
+      if(country==='india'||!state)
+        return "India as a whole has a **Prime Minister**, not a Chief Minister — Chief Ministers lead individual states. Ask me like \"Chief Minister of Uttar Pradesh?\" or \"Chief Minister of Delhi?\"";
+    }
+    if((role==='president'||role==='prime minister')&&state&&!country){
+      if(role==='prime minister'&&CHIEF_MINISTERS[state])
+        return "**"+titleCase(state)+"** is a state, so it has a Chief Minister, not a Prime Minister. As of 2026, the Chief Minister of "+titleCase(state)+" is **"+CHIEF_MINISTERS[state]+"**. India's Prime Minister is **Narendra Modi**.";
+      return "**"+titleCase(state)+"** is an Indian state — states have a Governor and a Chief Minister, not a President. India's President is **Droupadi Murmu** (since 2022).";
+    }
+    var place=country||'india';
+    var assumed=!country;
+    if(LEADERS[place]&&LEADERS[place][role]){
+      var roleName=titleCase(role);
+      return "As of 2026, the **"+roleName+" of "+titleCase(place)+"** is **"+LEADERS[place][role]+"**."+
+        (assumed?"\n\n(You didn't name a country, so I answered for India — ask me about any country, like \"President of USA?\" or \"PM of Japan?\")" :"");
+    }
+    if(country){
+      var alt=fuzzyQA(q);
+      if(alt)return alt.text;
+      return "I don't have the current **"+role+" of "+titleCase(country)+"** in my built-in list yet, and leaders change after elections, so I'd rather not guess. I do know the leaders of India, USA, UK, France, Germany, China, Russia, Pakistan, Japan, Australia, Canada and many more — try one of those.";
+    }
+  }
+
+  /* Capitals, currencies, languages, population, continent — any word order */
+  if(capAsk||curAsk||langAsk||popAsk||contAsk){
+    var out=[];
+    if(capAsk){
+      if(state)out.push("The capital of **"+titleCase(state)+"** is **"+STATE_CAPITALS[state]+"**.");
+      else if(country)out.push("The capital of **"+titleCase(country)+"** is **"+CAPITALS[country]+"**.");
+    }
+    if(curAsk){
+      var cur=detectPlace(q,CURRENCIES)||country;
+      if(cur&&CURRENCIES[cur])out.push("The currency of **"+titleCase(cur)+"** is the **"+CURRENCIES[cur]+"**.");
+    }
+    if(langAsk){
+      if(state&&STATE_LANG[state]&&!country)out.push("The main official language of **"+titleCase(state)+"** is **"+STATE_LANG[state]+"**.");
+      else if(country&&COUNTRY_INFO[country])out.push("Language of **"+titleCase(country)+"**: **"+COUNTRY_INFO[country].lang+"**.");
+    }
+    if(popAsk&&country&&COUNTRY_INFO[country])
+      out.push("The population of **"+titleCase(country)+"** is **"+COUNTRY_INFO[country].pop+"**.");
+    if(contAsk&&country&&COUNTRY_INFO[country])
+      out.push("**"+titleCase(country)+"** is in **"+COUNTRY_INFO[country].continent+"**.");
+    if(out.length)return out.join("\n\n");
+    if(capAsk)return "I don't have that capital in my knowledge base yet, and I'd rather not guess. Try a country like Japan, France or Australia — or an Indian state like Rajasthan or Kerala.";
+    if(curAsk)return "I don't have that currency in my knowledge base yet, and I'd rather not guess. Try India, Japan, the UK or the UAE.";
+  }
+  if(has(q,['symbol','chemical symbol'])){
+    var el=detectPlace(q,ELEMENTS);
+    if(el)return "The chemical symbol of **"+titleCase(el)+"** is **"+ELEMENTS[el]+"**.";
+  }
+  /* General knowledge: best keyword match, any word order */
+  return fuzzyQA(q);
+}
+
+/* ================= Maths solver ================= */
+function numsIn(s){var m=s.match(/-?\d+(?:\.\d+)?/g);return m?m.map(Number):[];}
+function gcd2(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t;}return a;}
+var UNITS={
+"mm":["length",0.001],"millimetre":["length",0.001],"millimeter":["length",0.001],
+"cm":["length",0.01],"centimetre":["length",0.01],"centimeter":["length",0.01],
+"m":["length",1],"metre":["length",1],"meter":["length",1],"metres":["length",1],"meters":["length",1],
+"km":["length",1000],"kilometre":["length",1000],"kilometer":["length",1000],"kilometres":["length",1000],"kilometers":["length",1000],
+"inch":["length",0.0254],"inches":["length",0.0254],"foot":["length",0.3048],"feet":["length",0.3048],"ft":["length",0.3048],
+"yard":["length",0.9144],"yards":["length",0.9144],"mile":["length",1609.344],"miles":["length",1609.344],"mi":["length",1609.344],
+"g":["weight",0.001],"gram":["weight",0.001],"grams":["weight",0.001],
+"kg":["weight",1],"kilogram":["weight",1],"kilograms":["weight",1],
+"tonne":["weight",1000],"ton":["weight",1000],"lb":["weight",0.453592],"lbs":["weight",0.453592],
+"pound":["weight",0.453592],"pounds":["weight",0.453592],"ounce":["weight",0.0283495],"ounces":["weight",0.0283495],"oz":["weight",0.0283495],
+"ml":["volume",0.001],"millilitre":["volume",0.001],"milliliter":["volume",0.001],
+"l":["volume",1],"litre":["volume",1],"liter":["volume",1],"litres":["volume",1],"liters":["volume",1],
+"gallon":["volume",3.78541],"gallons":["volume",3.78541],
+"second":["time",1],"seconds":["time",1],"sec":["time",1],
+"minute":["time",60],"minutes":["time",60],"min":["time",60],
+"hour":["time",3600],"hours":["time",3600],"hr":["time",3600],"hrs":["time",3600],
+"day":["time",86400],"days":["time",86400],"week":["time",604800],"weeks":["time",604800],
+"year":["time",31557600],"years":["time",31557600]
+};
+function mathAnswer(raw){
+  var s=raw.toLowerCase().replace(/,/g,'').trim(), n=numsIn(s), m;
+  // temperature
+  m=s.match(/(-?\d+(?:\.\d+)?)\s*(?:degrees?\s*)?(celsius|centigrade|fahrenheit|kelvin)\s+(?:to|in|into)\s+(?:degrees?\s*)?(celsius|centigrade|fahrenheit|kelvin)/);
+  if(m){
+    var v=parseFloat(m[1]),from=m[2],to=m[3],c=from==='fahrenheit'?(v-32)*5/9:from==='kelvin'?v-273.15:v;
+    var out=to==='fahrenheit'?c*9/5+32:to==='kelvin'?c+273.15:c;
+    return "**"+trimNum(v)+"° "+titleCase(from)+" = "+trimNum(Math.round(out*1e6)/1e6)+"° "+titleCase(to)+"**";
+  }
+  // unit conversion
+  m=s.match(/(-?\d+(?:\.\d+)?)\s*([a-z]+)\s+(?:to|in|into)\s+([a-z]+)/);
+  if(m&&UNITS[m[2]]&&UNITS[m[3]]&&UNITS[m[2]][0]===UNITS[m[3]][0]){
+    var val=parseFloat(m[1])*UNITS[m[2]][1]/UNITS[m[3]][1];
+    return "**"+trimNum(parseFloat(m[1]))+" "+m[2]+" = "+trimNum(Math.round(val*1e6)/1e6)+" "+m[3]+"**";
+  }
+  // linear equation
+  var eq=s.replace(/^(solve|find x|what is x|calculate)\s+/,'').replace(/\s+/g,'').replace(/\?$/,'');
+  m=eq.match(/^([+-]?\d*(?:\.\d+)?)x([+-]\d+(?:\.\d+)?)?=([+-]?\d+(?:\.\d+)?)$/);
+  if(m){
+    var a=(m[1]===''||m[1]==='+')?1:m[1]==='-'?-1:parseFloat(m[1]);
+    var b=m[2]?parseFloat(m[2]):0, rhs=parseFloat(m[3]);
+    if(a!==0)return "Solving **"+eq+"**:\n\n"+trimNum(a)+"x = "+trimNum(rhs-b)+"\n\n**x = "+trimNum((rhs-b)/a)+"**";
+  }
+  if(/simple interest/.test(s)&&n.length>=3){
+    var si=n[0]*n[1]*n[2]/100;
+    return "**Simple Interest = ₹"+trimNum(si)+"**\n\nSI = P × R × T ÷ 100 = "+trimNum(n[0])+" × "+trimNum(n[1])+" × "+trimNum(n[2])+" ÷ 100\n\nTotal amount = **₹"+trimNum(n[0]+si)+"**";
+  }
+  if(/compound interest/.test(s)&&n.length>=3){
+    var amt=n[0]*Math.pow(1+n[1]/100,n[2]);
+    return "**Compound Interest = ₹"+trimNum(amt-n[0])+"**\n\nAmount = P(1 + R/100)^T = "+trimNum(n[0])+" × (1 + "+trimNum(n[1])+"/100)^"+trimNum(n[2])+" = **₹"+trimNum(amt)+"**";
+  }
+  if(/discount|% off/.test(s)&&n.length>=2){
+    var price=Math.max(n[0],n[1]),pct=Math.min(n[0],n[1]);
+    if(/(\d+(?:\.\d+)?)\s*%/.test(s))pct=parseFloat(s.match(/(\d+(?:\.\d+)?)\s*%/)[1]);
+    price=(n[0]===pct)?n[1]:n[0];
+    return "**"+trimNum(pct)+"% discount on ₹"+trimNum(price)+"**\n\nYou save ₹"+trimNum(price*pct/100)+", so you pay **₹"+trimNum(price-price*pct/100)+"**.";
+  }
+  m=s.match(/percentage (?:increase|change|decrease).*?from\s+(-?\d+(?:\.\d+)?)\s+to\s+(-?\d+(?:\.\d+)?)/)||s.match(/from\s+(-?\d+(?:\.\d+)?)\s+to\s+(-?\d+(?:\.\d+)?).*?percent/);
+  if(m){
+    var f=parseFloat(m[1]),t=parseFloat(m[2]);
+    if(f!==0)return "From "+trimNum(f)+" to "+trimNum(t)+" is a **"+trimNum(Math.abs((t-f)/f*100))+"% "+(t>=f?"increase":"decrease")+"**.\n\nChange = "+trimNum(t-f)+", and "+trimNum(Math.abs(t-f))+" ÷ "+trimNum(Math.abs(f))+" × 100 = "+trimNum(Math.abs((t-f)/f*100))+"%.";
+  }
+  m=s.match(/what percent(?:age)? is\s+(-?\d+(?:\.\d+)?)\s+of\s+(-?\d+(?:\.\d+)?)/);
+  if(m&&parseFloat(m[2])!==0)return "**"+trimNum(parseFloat(m[1]))+" is "+trimNum(parseFloat(m[1])/parseFloat(m[2])*100)+"% of "+trimNum(parseFloat(m[2]))+"**";
+  if(/average|mean of/.test(s)&&n.length>=2){
+    var sum=n.reduce(function(x,y){return x+y;},0);
+    return "Average of "+n.map(trimNum).join(", ")+" = "+trimNum(sum)+" ÷ "+n.length+" = **"+trimNum(sum/n.length)+"**";
+  }
+  m=s.match(/sum of (?:first\s+)?(\d+)\s+natural/)||s.match(/sum of 1 to\s+(\d+)/)||s.match(/sum from 1 to\s+(\d+)/);
+  if(m){var N=parseInt(m[1],10);return "Sum of first "+N+" natural numbers = n(n+1)/2 = "+N+" × "+(N+1)+" ÷ 2 = **"+trimNum(N*(N+1)/2)+"**";}
+  m=s.match(/(?:table of|multiplication table of)\s+(\d+(?:\.\d+)?)/);
+  if(m){var tb=parseFloat(m[1]),lines=[];for(var i=1;i<=10;i++)lines.push(trimNum(tb)+" × "+i+" = "+trimNum(tb*i));return "**Table of "+trimNum(tb)+"**\n\n"+lines.join("\n");}
+  m=s.match(/factorial of\s+(\d+)/)||s.match(/(\d+)\s*!/);
+  if(m){
+    var fn=parseInt(m[1],10);
+    if(fn>100)return "Factorials grow extremely fast — "+fn+"! has over 150 digits. Try a number up to 100 and I'll give the exact value.";
+    var r=1n;for(var j=2;j<=fn;j++)r*=BigInt(j);
+    return "**"+fn+"! = "+r.toString()+"**";
+  }
+  m=s.match(/square root of\s+(-?\d+(?:\.\d+)?)/)||s.match(/sqrt\s*\(?\s*(-?\d+(?:\.\d+)?)/);
+  if(m){var sv=parseFloat(m[1]);return sv<0?"The square root of a negative number is not a real number.":"**√"+trimNum(sv)+" = "+trimNum(Math.sqrt(sv))+"**";}
+  m=s.match(/cube root of\s+(-?\d+(?:\.\d+)?)/);
+  if(m)return "**Cube root of "+trimNum(parseFloat(m[1]))+" = "+trimNum(Math.cbrt(parseFloat(m[1])))+"**";
+  m=s.match(/square of\s+(-?\d+(?:\.\d+)?)/)||s.match(/(-?\d+(?:\.\d+)?)\s+squared/);
+  if(m)return "**"+trimNum(parseFloat(m[1]))+"² = "+trimNum(Math.pow(parseFloat(m[1]),2))+"**";
+  m=s.match(/cube of\s+(-?\d+(?:\.\d+)?)/)||s.match(/(-?\d+(?:\.\d+)?)\s+cubed/);
+  if(m)return "**"+trimNum(parseFloat(m[1]))+"³ = "+trimNum(Math.pow(parseFloat(m[1]),3))+"**";
+  if(/area of (a )?circle/.test(s)&&n.length>=1)return "Area of circle = πr² = π × "+trimNum(n[0])+"² = **"+trimNum(Math.PI*n[0]*n[0])+" square units**";
+  if(/circumference/.test(s)&&n.length>=1)return "Circumference = 2πr = 2 × π × "+trimNum(n[0])+" = **"+trimNum(2*Math.PI*n[0])+" units**";
+  if(/area of (a )?rectangle/.test(s)&&n.length>=2)return "Area of rectangle = length × breadth = "+trimNum(n[0])+" × "+trimNum(n[1])+" = **"+trimNum(n[0]*n[1])+" square units**";
+  if(/perimeter of (a )?rectangle/.test(s)&&n.length>=2)return "Perimeter of rectangle = 2(length + breadth) = 2 × ("+trimNum(n[0])+" + "+trimNum(n[1])+") = **"+trimNum(2*(n[0]+n[1]))+" units**";
+  if(/area of (a )?triangle/.test(s)&&n.length>=2)return "Area of triangle = ½ × base × height = ½ × "+trimNum(n[0])+" × "+trimNum(n[1])+" = **"+trimNum(0.5*n[0]*n[1])+" square units**";
+  if(/area of (a )?square/.test(s)&&n.length>=1)return "Area of square = side² = "+trimNum(n[0])+"² = **"+trimNum(n[0]*n[0])+" square units**";
+  m=s.match(/is\s+(\d+)\s+(?:a\s+)?prime/);
+  if(m){
+    var pn=parseInt(m[1],10),prime=pn>=2;
+    for(var k=2;k*k<=pn;k++)if(pn%k===0){prime=false;break;}
+    return prime?"**Yes, "+pn+" is a prime number** — it is divisible only by 1 and itself.":"**No, "+pn+" is not prime.**"+(pn>=2?" It has factors other than 1 and itself.":" Prime numbers start from 2.");
+  }
+  m=s.match(/is\s+(-?\d+)\s+(even|odd)/);
+  if(m)return "**"+m[1]+" is "+(parseInt(m[1],10)%2===0?"even":"odd")+"**.";
+  m=s.match(/factors of\s+(\d+)/);
+  if(m){
+    var fv=parseInt(m[1],10),fac=[];
+    for(var d=1;d<=fv;d++)if(fv%d===0)fac.push(d);
+    return "Factors of **"+fv+"**: "+fac.join(", ");
+  }
+  if(/(gcd|hcf|greatest common)/.test(s)&&n.length>=2)return "**GCD/HCF of "+trimNum(n[0])+" and "+trimNum(n[1])+" = "+gcd2(n[0],n[1])+"**";
+  if(/(lcm|least common)/.test(s)&&n.length>=2)return "**LCM of "+trimNum(n[0])+" and "+trimNum(n[1])+" = "+trimNum(Math.abs(n[0]*n[1])/gcd2(n[0],n[1]))+"**";
+  m=s.match(/binary (?:of|for)\s+(\d+)/)||s.match(/(\d+)\s+in binary/);
+  if(m)return "**"+m[1]+" in binary = "+parseInt(m[1],10).toString(2)+"**";
+  m=s.match(/decimal (?:of|for)(?: binary)?\s+([01]+)/);
+  if(m)return "**Binary "+m[1]+" in decimal = "+parseInt(m[1],2)+"**";
+  m=s.match(/roman numeral (?:of|for)\s+(\d+)/);
+  if(m){
+    var rv=parseInt(m[1],10);
+    if(rv<1||rv>3999)return "Roman numerals in standard form cover 1 to 3999.";
+    var table=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]],res="",tmp=rv;
+    table.forEach(function(p){while(tmp>=p[0]){res+=p[1];tmp-=p[0];}});
+    return "**"+rv+" in Roman numerals = "+res+"**";
+  }
+  m=s.match(/born in\s+(19\d\d|20\d\d)/);
+  if(m&&/age|how old|old am i|old is he|old is she/.test(s)){
+    var age=new Date().getFullYear()-parseInt(m[1],10);
+    return "Born in "+m[1]+", you turn **"+age+"** in "+new Date().getFullYear()+" (exact age depends on whether your birthday has passed this year).";
+  }
+  var cp=s.match(/(?:cost price|cp)\D*(\d+(?:\.\d+)?)/),sp=s.match(/(?:selling price|sp)\D*(\d+(?:\.\d+)?)/);
+  if(cp&&sp){
+    var c1=parseFloat(cp[1]),s1=parseFloat(sp[1]),diff=s1-c1;
+    return diff>=0?"**Profit = ₹"+trimNum(diff)+"** ("+trimNum(diff/c1*100)+"% profit on cost price)":"**Loss = ₹"+trimNum(-diff)+"** ("+trimNum(-diff/c1*100)+"% loss on cost price)";
+  }
+  var dist=s.match(/distance\D*(\d+(?:\.\d+)?)/),tim=s.match(/time\D*(\d+(?:\.\d+)?)/),spd=s.match(/speed\D*(\d+(?:\.\d+)?)/);
+  if(/speed/.test(s)&&dist&&tim&&parseFloat(tim[1])!==0)return "Speed = distance ÷ time = "+trimNum(parseFloat(dist[1]))+" ÷ "+trimNum(parseFloat(tim[1]))+" = **"+trimNum(parseFloat(dist[1])/parseFloat(tim[1]))+" units/hour**";
+  if(/distance/.test(s)&&spd&&tim)return "Distance = speed × time = "+trimNum(parseFloat(spd[1]))+" × "+trimNum(parseFloat(tim[1]))+" = **"+trimNum(parseFloat(spd[1])*parseFloat(tim[1]))+" units**";
+  if(/time/.test(s)&&dist&&spd&&parseFloat(spd[1])!==0)return "Time = distance ÷ speed = "+trimNum(parseFloat(dist[1]))+" ÷ "+trimNum(parseFloat(spd[1]))+" = **"+trimNum(parseFloat(dist[1])/parseFloat(spd[1]))+" hours**";
+  m=s.match(/simplify (?:the )?ratio\s+(\d+)\s*[:/]\s*(\d+)/);
+  if(m){var g=gcd2(parseInt(m[1],10),parseInt(m[2],10));return "**"+m[1]+":"+m[2]+" simplified = "+(parseInt(m[1],10)/g)+":"+(parseInt(m[2],10)/g)+"**";}
+  if(/leap year/.test(s)&&n.length>=1&&!/code|program|python|java/.test(s)){
+    var y=Math.round(n[0]);
+    return "**"+y+" is "+((y%400===0||(y%4===0&&y%100!==0))?"a leap year (366 days)":"not a leap year (365 days)")+"**.";
+  }
+  return null;
+}
+
+/* ================= Writing & language ================= */
+function topicOf(raw){
+  var m=raw.match(/(?:on|about|for)\s+(.+?)[?.!]*$/i);
+  return m?m[1].trim().replace(/^(a|an|the)\s+/i,''):'life';
+}
+function writingAnswer(raw,q){
+  var topic=topicOf(raw),T=titleCase(topic);
+  if(has(q,[' poem ','poetry','shayari']))
+    return "Here's a short poem on **"+topic+"**:\n\n```\n"+T+"\n\nIn every heart there burns a light,\nThat guides us through the darkest night.\n"+T+" teaches us to stand,\nTo hold our dreams within our hand.\n\nThe road is long, the climb is steep,\nBut promises are ours to keep.\nWith courage strong and spirit free,\nWe become who we're meant to be.\n```\n\nWant it longer, in Hindi, or on another topic?";
+  if(has(q,['essay']))
+    return "Here's an essay structure with a ready draft on **"+topic+"**:\n\n**Introduction:** "+T+" is one of the most important topics in our lives today. It affects everyone, directly or indirectly, and understanding it helps us make better choices.\n\n**Body:** First, "+topic+" matters because it shapes our daily life and future. Second, it brings both opportunities and challenges — the opportunities reward those who prepare, while the challenges teach patience and problem-solving. Finally, with awareness and effort, its benefits can reach everyone.\n\n**Conclusion:** In short, "+topic+" deserves our attention and respect. If we understand it well and act wisely, it can make our lives and society better.\n\nTell me your class/word limit and I'll expand any part.";
+  if(has(q,['paragraph']))
+    return "**Paragraph on "+T+":**\n\n"+T+" holds a special place in our lives. It teaches us valuable lessons, shapes our character, and inspires us to do better every day. People who understand its importance handle life's challenges with confidence and patience. It also connects us with others and reminds us of our responsibilities. In today's fast-changing world, its value has only grown. Therefore, we should appreciate it, learn from it, and let it guide us towards a brighter future.";
+  if(has(q,['speech']))
+    return "Here's a short speech on **"+topic+"**:\n\n\"Respected teachers and my dear friends, today I stand before you to speak on "+topic+". This topic touches all our lives. It teaches us responsibility, patience and hope. If each of us takes one small step in the right direction, together we can create a big change. Let us promise to understand it, respect it, and act on it from today itself. Thank you, and Jai Hind!\"";
+  if(has(q,['slogan']))
+    return "Slogans on **"+topic+"**:\n\n- \""+T+" — small step today, giant leap tomorrow!\"\n- \"Think "+topic+", act smart, shine bright!\"\n- \"Together for "+topic+", together for progress!\"\n- \""+T+" begins with me!\"";
+  if(has(q,[' story ','kahani'])&&!has(q,['ramayana','mahabharata','history','freedom']))
+    return "Here's a short story with a moral:\n\n**The Thirsty Crow** — On a hot day, a thirsty crow found a pot with very little water at the bottom. Its beak couldn't reach it. Instead of giving up, the crow dropped pebbles into the pot one by one. Slowly the water rose, and the crow drank happily.\n\n**Moral:** Where there is a will, there is a way. Smart effort beats giving up.\n\nWant a longer story, or one on a topic like "+topic+"?";
+  if(has(q,['leave application','application for leave']))
+    return "Here's a leave application format:\n\n```\nTo,\nThe Principal / Manager,\n[School / Company Name]\n\nSubject: Application for leave\n\nRespected Sir/Madam,\n\nI respectfully request leave from [start date]\nto [end date] due to [reason]. I will complete\nall pending work before leaving and catch up\non my return.\n\nKindly grant me leave for the above period.\n\nThanking you,\nYours faithfully,\n[Your Name]\n[Class / Department]\n```";
+  if(has(q,['resignation']))
+    return "Here's a professional resignation letter format:\n\n```\nDear [Manager's Name],\n\nI am writing to resign from my position of\n[Your Role], effective [last working day].\n\nThank you for the opportunities to learn and\ngrow during my time here. I will do my best\nto ensure a smooth handover.\n\nWarm regards,\n[Your Name]\n```";
+  if(has(q,['write an email','write a mail','email format','formal email']))
+    return "A clean formal email format:\n\n```\nSubject: [Clear, short subject]\n\nDear Sir/Madam,\n\nI am writing regarding [purpose in one line].\n[2–3 short lines with the details.]\nI would be grateful for your guidance/response\nat your convenience.\n\nThank you for your time.\n\nWarm regards,\n[Your Name]\n[Phone number]\n```\n\nTell me the purpose and I'll draft the full email.";
+  if(has(q,['birthday wish','birthday message','wish birthday']))
+    return "Here are birthday wishes you can send:\n\n- \"Happy Birthday! May your year be full of health, success and lots of cake. 🎂\"\n- \"Wishing you a day as wonderful as you are. Happy Birthday! 🎉\"\n- \"Another year wiser, stronger and more amazing. Have a great one!\"";
+  if(has(q,['good morning message','good morning wish']))
+    return "\"Good morning! ☀️ May your day be filled with energy, success and smiles. Make today count!\"\n\nWant one for a friend, teacher or someone special?";
+  if(has(q,['sorry message','apology','say sorry']))
+    return "\"I'm really sorry. I understand my mistake and I take full responsibility. You matter to me, and I'll make sure it doesn't happen again. Please forgive me.\"";
+  if(has(q,['thank you message','thanks message']))
+    return "\"Thank you so much for your help and support. I truly appreciate your time and kindness — it means a lot to me.\"";
+  return null;
+}
+var PHRASES={
+"hello":{"hindi":"Namaste (नमस्ते)","spanish":"Hola","french":"Bonjour","german":"Hallo","japanese":"Konnichiwa (こんにちは)"},
+"thank you":{"hindi":"Dhanyavaad (धन्यवाद) / Shukriya (शुक्रिया)","spanish":"Gracias","french":"Merci","german":"Danke","japanese":"Arigatō (ありがとう)"},
+"good morning":{"hindi":"Suprabhaat (सुप्रभात)","spanish":"Buenos días","french":"Bonjour","german":"Guten Morgen","japanese":"Ohayō gozaimasu (おはようございます)"},
+"how are you":{"hindi":"Aap kaise hain? (आप कैसे हैं?)","spanish":"¿Cómo estás?","french":"Comment allez-vous ?","german":"Wie geht es dir?","japanese":"Ogenki desu ka? (お元気ですか？)"},
+"goodbye":{"hindi":"Alvida (अलविदा)","spanish":"Adiós","french":"Au revoir","german":"Auf Wiedersehen","japanese":"Sayōnara (さようなら)"},
+"please":{"hindi":"Kripya (कृपया)","spanish":"Por favor","french":"S'il vous plaît","german":"Bitte","japanese":"Onegaishimasu (お願いします)"},
+"sorry":{"hindi":"Maaf kijiye (माफ़ कीजिए)","spanish":"Lo siento","french":"Désolé","german":"Entschuldigung","japanese":"Sumimasen (すみません)"},
+"i love you":{"hindi":"Main tumse pyaar karta/karti hoon (मैं तुमसे प्यार करता/करती हूँ)","spanish":"Te quiero","french":"Je t'aime","german":"Ich liebe dich","japanese":"Aishiteru (愛してる)"},
+"what is your name":{"hindi":"Aapka naam kya hai? (आपका नाम क्या है?)","spanish":"¿Cómo te llamas?","french":"Comment vous appelez-vous ?","german":"Wie heißt du?","japanese":"Onamae wa? (お名前は？)"},
+"yes":{"hindi":"Haan (हाँ)","spanish":"Sí","french":"Oui","german":"Ja","japanese":"Hai (はい)"},
+"no":{"hindi":"Nahi (नहीं)","spanish":"No","french":"Non","german":"Nein","japanese":"Iie (いいえ)"}
+};
+var VOCAB={
+"serendipity":"finding something good by chance, when you weren't looking for it.",
+"ephemeral":"lasting for a very short time.",
+"ubiquitous":"present everywhere.",
+"diligent":"hard-working and careful.",
+"eloquent":"fluent and persuasive in speaking or writing.",
+"resilient":"able to recover quickly from difficulties.",
+"ambiguous":"open to more than one meaning; unclear.",
+"pragmatic":"practical rather than theoretical.",
+"meticulous":"very careful about details.",
+"benevolent":"kind and generous.",
+"candid":"honest and direct.",
+"vivid":"bright, clear and lively."
+};
+var SYNONYMS={"happy":"joyful, cheerful, delighted","sad":"unhappy, sorrowful, gloomy","big":"large, huge, enormous","small":"tiny, little, miniature","fast":"quick, rapid, swift","smart":"intelligent, clever, bright","beautiful":"lovely, gorgeous, attractive","strong":"powerful, sturdy, mighty","brave":"courageous, bold, fearless","important":"significant, vital, crucial"};
+var ANTONYMS={"happy":"sad","big":"small","fast":"slow","hot":"cold","good":"bad","easy":"difficult","rich":"poor","strong":"weak","brave":"cowardly","ancient":"modern","victory":"defeat","begin":"end"};
+function languageAnswer(raw,q){
+  var langs=["hindi","spanish","french","german","japanese"],lang=null;
+  langs.forEach(function(l){if(q.indexOf(' '+l+' ')>-1)lang=l;});
+  if(lang){
+    for(var p in PHRASES){
+      if(q.indexOf(p)>-1)return "**\""+titleCase(p)+"\" in "+titleCase(lang)+":** "+PHRASES[p][lang];
+    }
+    if(has(q,['translate','how to say','in '+lang]))
+      return "I can translate common phrases into "+titleCase(lang)+" — try \"hello\", \"thank you\", \"good morning\", \"how are you\", \"goodbye\" or \"what is your name\" in "+titleCase(lang)+".";
+  }
+  var m=q.match(/meaning of\s+([a-z]+)/)||q.match(/what does\s+([a-z]+)\s+mean/);
+  if(m&&VOCAB[m[1]])return "**"+titleCase(m[1])+"** means: "+VOCAB[m[1]];
+  m=q.match(/synonym(?:s)? of\s+([a-z]+)/);
+  if(m&&SYNONYMS[m[1]])return "Synonyms of **"+m[1]+"**: "+SYNONYMS[m[1]]+".";
+  m=q.match(/antonym(?:s)? of\s+([a-z]+)/)||q.match(/opposite of\s+([a-z]+)/);
+  if(m&&ANTONYMS[m[1]])return "The opposite of **"+m[1]+"** is **"+ANTONYMS[m[1]]+"**.";
+  m=raw.toLowerCase().match(/spelling of\s+([a-z]+)/);
+  if(m)return "The spelling is **"+m[1]+"** — "+m[1].toUpperCase().split('').join('-')+".";
+  return null;
+}
+
+function brain(raw){
+  var q=normalizeText(raw);
+  // maths first (unless code is asked for) — including two-part questions
+  // like "15% of 2400 and convert 10 km to miles"
+  if(!has(q,[' code ',' program ','snippet'])){
+    var parts=raw.split(/\s+and\s+/i);
+    if(parts.length===2){
+      var m1=tryMath(parts[0])||mathAnswer(parts[0]);
+      var m2=tryMath(parts[1])||mathAnswer(parts[1]);
+      if(m1&&m2)return m1+"\n\n"+m2;
+    }
+    var math=tryMath(raw)||mathAnswer(raw); if(math)return math;
+  }
+
+  if(has(q,['100%','100 percent','always correct','are you accurate','your accuracy','guarantee correct']))
+    return "Honest answer: **no chatbot — not even ChatGPT — is 100% correct on everything**, and anyone promising that is not being truthful.\n\nHere's how ChatX stays as accurate as possible:\n\n- **Maths is calculated exactly**, with working shown — never guessed.\n- **Facts come from a verified built-in knowledge base** (capitals, science, history, Suprit's real resume).\n- **When I don't know, I say so** instead of inventing an answer.\n- For **live or critical information** (news, prices, medical, legal), always confirm from an official source.\n\nAsk me anything — I'll answer what I know correctly, and be honest about the rest.";
+  if(has(q,['latest news','today news','news today','breaking news','live score','match score','cricket score','gold rate','gold price','bitcoin','share price','stock price','price of gold','petrol price','who won yesterday']))
+    return "That's **live information**, and I don't have a live internet feed inside this app — so I won't guess and risk giving you a wrong answer.\n\nFor that, check a trusted live source (a news app, the exchange, or the official website). Meanwhile, I can answer general knowledge, science, maths, coding, writing and everything about Suprit — try me!";
+
+  if(has(q,[' hello ',' hi ',' hey ',' namaste ',' hola '])&&q.length<40&&!has(q,['hindi','spanish','french','german','japanese','translate']))
+    return "Hello! 👋 I'm **ChatX**, Suprit's mini chatbot with a big knowledge base. Ask me anything — general knowledge, science, maths, coding, writing — or about Suprit's skills and projects.";
+  if(has(q,['your name','who are you ','what are you '])&&!has(q,['hindi','spanish','french','german','japanese','translate']))
+    return "I'm **ChatX** — a mini ChatGPT-style chatbot built by **Suprit** as one of his projects. I answer general knowledge, science and history questions, explain concepts, write code and poems, solve maths with working shown, and answer everything about Suprit's resume. When I don't know something, I say so instead of guessing.";
+  if(has(q,['who made you','who created you','who built you','your creator','your developer']))
+    return "I was built by **Suprit**, a B.Tech CSE graduate from Galgotias University (2026). ChatX is one of his three main projects, alongside Handy Hire and a Banking Management System. Ask me about him!";
+  if(has(q,['what can you do','your abilities','features','help me',' menu '])||q.trim()==='help')
+    return "Ask me anything — here's what I know:\n\n- **General knowledge** — President & PM of India and other countries, Chief Ministers, capitals, currencies, languages, population, Indian states, history, geography, famous people, national symbols. Hinglish works too: \"India ke president kaun hai?\"\n- **Science & tech** — gravity, photosynthesis, atoms, water cycle, human body, AI, REST API, OOP, SQL, blockchain…\n- **Maths solver** — percentages, interest, discounts, areas, equations, unit conversions, tables, factorials, GCD/LCM\n- **Coding** — factorial, Fibonacci, sorting, binary search, palindrome, prime and more\n- **Writing** — poems, essays, paragraphs, speeches, slogans, stories, emails, applications\n- **Language** — common phrases in Hindi/Spanish/French/German/Japanese, meanings, synonyms, antonyms\n- **About Suprit** — skills, projects, education, why hire him, contact\n- **Career & life** — interview prep, cover letters, study tips, health, saving money\n- **Fun** — jokes, motivation, date & time\n\nIf I don't know something, I'll say so honestly instead of guessing. Just type your question!";
+  if(has(q,['thank','shukriya','dhanyavaad'])&&!has(q,['hindi','spanish','french','german','japanese','translate','meaning']))
+    return "You're welcome! 😊 Anything else — a GK question, a concept explained, or some code?";
+  if(has(q,[' bye ','goodbye','see you'])&&!has(q,['hindi','spanish','french','german','japanese','translate']))
+    return "Goodbye! 👋 If you're hiring, Suprit would love to hear from you at **01officialsuprit@gmail.com**.";
+  if(has(q,['how are you ','kaise ho']))
+    return "I'm doing great — fully charged and ready to chat! ⚡ How can I help you today?";
+  if(has(q,['joke','funny','hasao']))
+    return JOKES[Math.floor(Math.random()*JOKES.length)]+"\n\nWant another one, or shall we talk about Suprit's projects?";
+  if(has(q,['motivat','inspire','give up','demotivated','quote']))
+    return "\"First, solve the problem. Then, write the code.\" — John Johnson\n\nEvery expert was once a beginner who refused to give up. Keep building, one project at a time. 💪";
+  if(has(q,['what time','current time','time now','kitne baje'])){
+    var d=new Date();
+    return "It's **"+d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'})+"** right now ("+d.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+").";
+  }
+  if(has(q,['what date','today date','which day','aaj ki date'])){
+    var d2=new Date();
+    return "Today is **"+d2.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+"**.";
+  }
+
+  // Suprit / resume — only when the question is actually about Suprit
+  // (or a very short generic ask), so GK questions are never hijacked
+  var aboutSuprit=has(q,['suprit',' his ',' him ',' he ','your skill','your project','your education','your contact','your email','your resume','your experience','your salary','your location','about yourself','introduce yourself','hire you','why hire']);
+  var shortQ=qTokens(q).length<=3;
+  if(has(q,['handy hire','handyhire']))return SUPRIT.handy;
+  if(has(q,['banking management'])||(has(q,['banking'])&&(aboutSuprit||has(q,['project','system']))))return SUPRIT.banking;
+  if(has(q,['chatx project','about chatx','this chatbot','this app','this project']))return SUPRIT.chatx;
+  if(has(q,['skill','tech stack','expertise'])&&(aboutSuprit||shortQ))return SUPRIT.skills;
+  if(has(q,['project','portfolio'])&&(aboutSuprit||shortQ))return SUPRIT.projects;
+  if(has(q,['galgotias'])||(has(q,['education','college','university','degree','cgpa','qualification','study','studied','graduat'])&&(aboutSuprit||qTokens(q).length===1)))return SUPRIT.education;
+  if(has(q,['hire','good fit','candidate'])&&(aboutSuprit||shortQ))return SUPRIT.hire;
+  if(has(q,['contact',' email ',' phone ',' reach '])&&(aboutSuprit||shortQ))return SUPRIT.contact;
+  if(has(q,['experience','fresher','work history'])&&(aboutSuprit||shortQ))return SUPRIT.experience;
+  if(has(q,['salary','package','lpa','expected ctc'])&&(aboutSuprit||shortQ))return SUPRIT.salary;
+  if(has(q,['location','relocat',' live ','based'])&&(aboutSuprit||shortQ))return SUPRIT.location;
+  if(has(q,['suprit','about him','who is he','introduce yourself','about yourself']))return SUPRIT.intro;
+
+  // Career help
+  if(has(q,['interview']))
+    return "**Fresher interview prep — the essentials:**\n\n- **\"Tell me about yourself\"** — 60 seconds: degree, skills, best project, what you're looking for.\n- **Know your projects deeply** — interviewers will ask how Handy Hire / ChatX / Banking System work.\n- **DSA basics** — arrays, strings, sorting, searching; practise on LeetCode daily.\n- **Core concepts** — OOP, SQL joins, REST APIs (ask me to explain any of these!).\n- **Ask questions back** — about the team, tech stack and growth. It shows genuine interest.\n\nWant a mock question to practise?";
+  if(has(q,['cover letter']))
+    return "Here's a clean cover-letter template you can adapt:\n\n```\nDear Hiring Team,\n\nI am Suprit, a B.Tech CSE graduate from Galgotias\nUniversity (2026). I build working applications with\nJavaScript, Python, Java and SQL — including Handy\nHire, ChatX (a mini AI chatbot) and a Banking\nManagement System.\n\nI would love to bring my skills and eagerness to\nlearn to your team as a fresher developer.\n\nThank you for your time.\nSuprit · 01officialsuprit@gmail.com\n```";
+  if(has(q,['resume tip','improve my resume','make a resume','resume advice']))
+    return "**Resume tips that actually help freshers:**\n\n- Put **projects with links** near the top — proof beats claims.\n- Quantify: \"built X used by Y\", \"reduced time by Z%\".\n- Match keywords from the job description (ATS systems scan for them).\n- Keep it to **one page**, clean layout, no spelling errors.\n- Skills section should only list what you can answer questions on.";
+
+  // Code requests
+  var wantsCode=has(q,[' code ',' program ',' function ','snippet']);
+  var codeContext=wantsCode||has(q,['python','java','javascript',' js ']);
+  for(var key in CODE){
+    if(q.indexOf(normalizeText(key).trim())>-1&&(codeContext||key!=='prime')){
+      var c=CODE[key];
+      var lang=q.indexOf('java ') >-1&&q.indexOf('javascript')===-1?'Java':(q.indexOf('javascript')>-1||q.indexOf(' js ')>-1?'JavaScript':c.lang);
+      var code=c.code;
+      if(key==='reverse a string'&&lang==='Python')code="def reverse_string(s):\n    return s[::-1]\n\nprint(reverse_string('ChatX'))  # XtahC";
+      if(key==='hello world'&&lang==='Java')code='public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, World!");\n    }\n}';
+      if(key==='hello world'&&lang==='JavaScript')code="console.log('Hello, World!');";
+      return "Here's **"+key+"** in "+lang+":\n\n```"+lang.toLowerCase()+"\n"+code+"\n```\n\nWant me to explain how it works, or write another one?";
+    }
+  }
+  if(wantsCode)
+    return "I can write code for common problems — try asking for:\n\n- \"Python code for **factorial**\" / \"**Fibonacci** series code\"\n- \"Check **palindrome** / **prime** / **Armstrong** / **leap year** code\"\n- \"**Bubble sort**\" / \"**Binary search**\" code\n- \"**Reverse a string** in JavaScript\" / \"**Count vowels** code\"\n- \"**Hello world** in Java\"";
+
+  // Writing, language & general knowledge
+  var wr=writingAnswer(raw,q); if(wr)return wr;
+  var lg=languageAnswer(raw,q); if(lg)return lg;
+  var kn=knowledgeAnswer(q);
+  var concept=fuzzyConcept(q);
+  if(kn&&typeof kn==='object'){
+    // a more specific concept match beats a one-word fact match
+    // ("Newton laws" -> the laws, not Newton's biography)
+    if(concept&&concept.score>kn.score)return concept.text;
+    return kn.text;
+  }
+  if(kn)return kn;
+  if(concept)return concept.text;
+
+  if(has(q,['job','hiring','vacancy','opening']))
+    return "Suprit is actively looking for a **fresher software developer** role (expected package ₹4–6 LPA or above). If you have an opening, email him at **01officialsuprit@gmail.com** — or ask me why you should hire him!";
+  if(has(q,['weather']))
+    return "I can't check live weather from inside this app 🌦️ — but I can tell you about Suprit, explain tech concepts, write code, or solve maths. What would you like?";
+  if(has(q,['love you','marry','girlfriend','boyfriend']))
+    return "Ha! I'm just a mini chatbot — my heart belongs to clean code. 💚 Ask me about Suprit instead; he's the human here.";
+
+  var related="";
+  if(has(q,['india','indian']))
+    related="\n\nQuestions about India I can answer: \"Who is the President of India?\" · \"PM of India?\" · \"Chief Minister of Delhi?\" · \"Capital of Kerala?\" · \"When did India get independence?\" · \"National animal of India?\"";
+  else if(has(q,['planet','space','moon','sun','star','earth']))
+    related="\n\nSpace questions I can answer: \"Largest planet?\" · \"Order of planets?\" · \"First man on the moon?\" · \"What is a black hole?\" · \"Distance from Earth to Sun?\"";
+  else if(has(q,['country','world','capital','currency','president','minister']))
+    related="\n\nWorld questions I can answer: \"President of USA?\" · \"Capital of Japan?\" · \"Currency of UK?\" · \"Largest country?\" · \"Language of France?\"";
+  return "I don't know that one yet, and I'd rather tell you honestly than guess a wrong answer. 🤔"+related+"\n\nTry rephrasing with simple words, or ask me about:\n- **General knowledge** — \"Who is the President of India?\" / \"Capital of Japan?\" / \"Largest planet?\"\n- **Science & tech** — \"Explain gravity\" / \"Why is the sky blue?\" / \"What is AI?\"\n- **Maths** — \"Calculate 15% of 2400\" / \"Convert 10 km to miles\" / \"Solve 2x + 4 = 10\"\n- **Code** — \"Python factorial code\" / \"Bubble sort code\"\n- **Writing** — \"Write a poem on success\" / \"Essay on environment\"\n- **Suprit** — \"What are his skills?\" / \"Show his projects\"\n\nType **\"What can you do?\"** to see everything.";
+}
+
+/* ================= UI wiring ================= */
+function autoGrow(){
+  input.style.height='auto';
+  input.style.height=Math.min(input.scrollHeight,140)+'px';
+}
+input.addEventListener('input',function(){
+  autoGrow();sendBtn.disabled=!input.value.trim();
+});
+input.addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit();}
+});
+form.addEventListener('submit',function(e){e.preventDefault();ask(input.value);});
+
+document.querySelectorAll('[data-ask]').forEach(function(el){
+  el.addEventListener('click',function(){closeSidebar();ask(el.getAttribute('data-ask'));});
+});
+
+function resetChat(){
+  messages.innerHTML='';history=[];busy=false;chipIdx=0;renderChips();
+  if(hero&&!hero.parentNode){wrap.insertBefore(hero,messages);}
+}
+document.getElementById('newChat').addEventListener('click',function(){closeSidebar();resetChat();});
+document.getElementById('clearBtn').addEventListener('click',resetChat);
+document.getElementById('exportBtn').addEventListener('click',function(){
+  if(!history.length){ask('What can you do?');return;}
+  var text='ChatX — Mini Chatbot\nExported '+new Date().toLocaleString('en-IN')+'\n\n'+
+    history.map(function(m){return (m.role==='user'?'You':'ChatX')+': '+m.text;}).join('\n\n');
+  var blob=new Blob([text],{type:'text/plain'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='chatx-chat.txt';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+});
+
+function closeSidebar(){sidebar.classList.remove('open');scrim.classList.remove('show');}
+document.getElementById('menuBtn').addEventListener('click',function(){
+  sidebar.classList.add('open');scrim.classList.add('show');
+});
+scrim.addEventListener('click',closeSidebar);
+
+if(window.matchMedia('(min-width:821px)').matches)input.focus();
+})();
+</script>
+</body>
+</html>
