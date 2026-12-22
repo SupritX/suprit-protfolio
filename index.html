@@ -726,12 +726,12 @@ var PROJECTS = [
       '<div class="bubble user">Nice. Who built you?</div></div>'
   },
   {
-    id: "bank", cats: ["systems"], tag: "C++ · OOP",
+    id: "bank", cats: ["systems"], tag: "Java · OOP",
     name: "Banking Management System",
-    tagline: "A comprehensive account management system in C++ — deposits, withdrawals, interest calculation and secure persistent storage.",
-    tech: ["C++","OOP","File Handling"],
+    tagline: "A comprehensive account management system in Java — deposits, withdrawals, interest calculation and secure persistent storage.",
+    tech: ["Java","OOP","File Handling"],
     bullets: [
-      "Designed and developed a comprehensive account management system using C++ (OOP), implementing core banking functionalities — deposits, withdrawals, interest calculation.",
+      "Designed and developed a comprehensive account management system using Java (OOP), implementing core banking functionalities — deposits, withdrawals, interest calculation.",
       "Utilized file handling for secure, persistent data storage and applied encapsulation/inheritance for robust transaction workflows, enhancing reliability and responsiveness.",
       "Provided a menu-driven interface for simplified user interaction and optimized performance through improved file I/O handling."
     ],
@@ -745,7 +745,7 @@ var PROJECTS = [
 var SKILLS = [
   { group: "Languages", blurb: "The core languages I write code in — from web scripting to systems programming.",
     items: ["JavaScript","Java","C","Python (Basic)","C++ (OOP)"],
-    used: "JavaScript powers <b>Handy Hire</b> and <b>ChatX</b>; C++ with OOP runs the <b>Banking Management System</b>." },
+    used: "JavaScript powers <b>Handy Hire</b> and <b>ChatX</b>; Java with OOP runs the <b>Banking Management System</b>." },
   { group: "Web & Frameworks", blurb: "Building responsive, real-world web interfaces and connecting them to services.",
     items: ["HTML/CSS","REST APIs","Bootstrap"],
     used: "HTML/CSS + Bootstrap built the interfaces of <b>Handy Hire</b> and <b>ChatX</b>; REST APIs connect ChatX to AI services." },
@@ -933,7 +933,7 @@ function answer(q){
   if (has("python")) return "He knows Python at a basic level, alongside C, Java and JavaScript.";
   if (has("java")) return "Yes, Java is one of his listed languages, along with C, Python (basic) and JavaScript.";
   if (has("sql","mysql")) return "Yes — SQL/MySQL are his databases, Handy Hire runs on MySQL, and he holds an Oracle SQL Certification.";
-  if (has("c++","oop")) return "Yes — the Banking Management System is C++ with OOP: encapsulation, inheritance and file handling for persistent storage.";
+  if (has("java","oop")) return "Yes — the Banking Management System is Java with OOP: encapsulation, inheritance and file handling for persistent storage.";
   if (has("figma","ui/ux","design")) return "Yes — Figma and UI/UX design are in his skill set, so he can design interfaces as well as build them.";
   if (has("git","github")) return "Yes — Git/GitHub is in his toolkit. See github.com/SupritX/suprit-protfolio.";
   if (has("api","ai","gen ai")) return "Yes — REST APIs and Gen AI are in his skill set. ChatX integrates AI APIs for real-time responses, and Handy Hire uses AI-based recommendations.";
@@ -946,7 +946,7 @@ function answer(q){
   if (has("experience","internship","fresher","job history","worked"))
     return "Suprit is a 2026 B.Tech CSE graduate looking for his first software role. Instead of waiting, he built three complete projects — a full-stack platform (Handy Hire), an AI chatbot (ChatX) and a banking system — so he can contribute from day one.";
   if (has("why hire","why should","strength","good fit","hire him","hire suprit"))
-    return "Why Suprit? He ships complete products, not just assignments: a full-stack marketplace with AI recommendations, a ChatGPT-style chatbot, and a C++ banking core. Add problem-solving (top 5% in JEE Main), Oracle SQL certification, design skills in Figma, and genuine eagerness to learn — that's a strong fresher hire.";
+    return "Why Suprit? He ships complete products, not just assignments: a full-stack marketplace with AI recommendations, a ChatGPT-style chatbot, and a Java banking core. Add problem-solving (top 5% in JEE Main), Oracle SQL certification, design skills in Figma, and genuine eagerness to learn — that's a strong fresher hire.";
   if (has("contact","email","phone","call","reach","linkedin","hire","message"))
     return "You can reach Suprit at:\n\n📧 " + EMAIL + "\n📞 +91 9305631891\n💼 LinkedIn: suprit-gupta-39929221b\n🐙 GitHub: github.com/SupritX\n\nOr use the contact form at the bottom of this page.";
   if (has("where","location","based","city","live","noida"))
