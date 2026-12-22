@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Banking Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#edf1f4; --surface:#ffffff; --surface-2:#f4f7f9; --ink:#10222f; --muted:#5d7180;
+    --line:#d9e2e8; --navy:#0b2a44; --navy-2:#103a5c; --accent:#0a7a5c; --accent-ink:#ffffff;
+    --accent-soft:#e2f2ec; --gold:#c79a3b; --danger:#b3261e; --danger-soft:#fbeae8;
+    --warn-soft:#fdf3e0; --warn-ink:#7a5410; --ok-soft:#e2f2ec; --ok-ink:#075c44;
+    --shadow:0 10px 30px rgba(11,42,68,.10); --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a141e; --surface:#12202e; --surface-2:#0e1a26; --ink:#e9eff4; --muted:#9db0bf;
+      --line:#24384a; --navy:#0d2c47; --navy-2:#123a5c; --accent:#2bbd8f; --accent-ink:#06231a;
+      --accent-soft:#12352b; --gold:#d9ae55; --danger:#ff8a80; --danger-soft:#3d1d1a;
+      --warn-soft:#3a2d12; --warn-ink:#f0cd8a; --ok-soft:#12352b; --ok-ink:#7fe3c0;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+  .wrap{max-width:1160px;margin:0 auto;padding:20px 18px 48px}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:var(--navy); color:#eef4f9; border-radius:22px; box-shadow:var(--shadow);
+    padding:30px 32px; display:grid; grid-template-columns:1.25fr .9fr; gap:28px; align-items:center;
+    position:relative; overflow:hidden;
+  }
+  .hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.035) 46px 47px)}
+  .hero>*{position:relative;z-index:1}
+  .hero .byline{font-size:.82rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#9fc3dd;margin:0 0 8px}
+  .hero h1{margin:0 0 10px;font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.12;font-weight:800;letter-spacing:-.01em}
+  .hero p.lede{margin:0;color:#c6d8e6;line-height:1.55;max-width:34rem}
+  .bank-card{
+    background:linear-gradient(135deg,var(--navy-2),#081f33); border:1px solid rgba(255,255,255,.18);
+    border-radius:18px; padding:20px 22px; color:#eef4f9;
+  }
+  .bank-card .chip{width:42px;height:30px;border-radius:6px;background:var(--gold);margin-bottom:16px;
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+  .bank-card .label{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#9fc3dd}
+  .bank-card .total{font-family:"JetBrains Mono",monospace;font-size:clamp(1.5rem,3.4vw,2rem);font-weight:700;margin:4px 0 14px;word-break:break-all}
+  .bank-card .row{display:flex;justify-content:space-between;gap:16px;font-size:.88rem;color:#c6d8e6;flex-wrap:wrap}
+  .bank-card .row b{color:#fff;font-family:"JetBrains Mono",monospace;font-weight:600}
+
+  /* ---------- Stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+  .stat .k{font-size:.74rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-size:1.45rem;font-weight:800;margin-top:4px}
+  .stat .v.mono{font-size:1.25rem;padding-top:3px}
+
+  /* ---------- Layout ---------- */
+  .layout{display:grid;grid-template-columns:290px 1fr;gap:18px;align-items:start}
+  .side{display:grid;gap:18px;position:sticky;top:16px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .card-pad{padding:22px}
+  .card h2{margin:0 0 4px;font-size:1.25rem;font-weight:800}
+  .card .sub{margin:0 0 18px;color:var(--muted);line-height:1.5;font-size:.94rem}
+
+  /* ---------- Menu ---------- */
+  .menu{padding:12px}
+  .menu-title{font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:6px 10px 10px}
+  .menu-btn{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
+    background:none;border:0;border-radius:12px;padding:11px 10px;min-height:52px;color:var(--ink);
+    font:inherit;
+  }
+  .menu-btn:hover{background:var(--surface-2)}
+  .menu-btn[aria-current="true"]{background:var(--accent-soft)}
+  .menu-btn .num{font-family:"JetBrains Mono",monospace;font-size:.78rem;font-weight:700;color:var(--muted);width:22px;flex:none}
+  .menu-btn[aria-current="true"] .num{color:var(--accent)}
+  .menu-btn .ic{width:34px;height:34px;flex:none;border-radius:9px;background:var(--surface-2);
+    border:1px solid var(--line);display:grid;place-items:center;color:var(--navy)}
+  @media (prefers-color-scheme: dark){.menu-btn .ic{color:#bcd6ea}}
+  .menu-btn[aria-current="true"] .ic{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+  .menu-btn .ic svg{width:18px;height:18px}
+  .menu-btn .t{font-weight:700;font-size:.96rem;line-height:1.2}
+  .menu-btn .d{font-size:.8rem;color:var(--muted);line-height:1.3}
+
+  /* ---------- Recent activity ---------- */
+  .recent{padding:18px}
+  .recent h3{margin:0 0 12px;font-size:.95rem;font-weight:800}
+  .txn{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:.88rem}
+  .txn:first-of-type{border-top:0}
+  .txn .what{font-weight:700}
+  .txn .meta{color:var(--muted);font-size:.79rem;margin-top:1px}
+  .txn .amt{font-family:"JetBrains Mono",monospace;font-weight:600;white-space:nowrap}
+  .amt.plus{color:var(--accent)} .amt.minus{color:var(--danger)}
+  .empty-note{color:var(--muted);font-size:.9rem;line-height:1.55;margin:0}
+
+  /* ---------- Feedback ---------- */
+  .feedback{display:none;border-radius:14px;padding:14px 16px;margin-bottom:18px;line-height:1.5;font-size:.95rem;gap:12px;align-items:flex-start}
+  .feedback.show{display:flex}
+  .feedback.ok{background:var(--ok-soft);color:var(--ok-ink)}
+  .feedback.err{background:var(--danger-soft);color:var(--danger)}
+  .feedback .msg{flex:1}
+  .feedback .msg b{display:block}
+  .feedback button{background:none;border:0;color:inherit;cursor:pointer;font-size:1.1rem;line-height:1;padding:6px;min-width:36px;min-height:36px}
+
+  /* ---------- Forms ---------- */
+  .panel{display:none}
+  .panel.active{display:block}
+  form{display:grid;gap:16px}
+  .field{display:grid;gap:7px}
+  label{font-weight:700;font-size:.9rem}
+  .hint{color:var(--muted);font-size:.85rem;line-height:1.45}
+  .hint b{color:var(--ink)}
+  input,select{
+    width:100%;font:inherit;color:var(--ink);background:var(--surface-2);
+    border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;
+  }
+  input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .amount-wrap{position:relative}
+  .amount-wrap .rs{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-weight:800;color:var(--muted)}
+  .amount-wrap input{padding-left:36px;font-family:"JetBrains Mono",monospace;font-size:1.05rem}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .type-picker{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .type-opt{position:relative;display:block;cursor:pointer;font-weight:400}
+  .type-opt input{position:absolute;top:14px;right:14px;width:24px;height:24px;min-height:24px;
+    margin:0;padding:0;cursor:pointer;accent-color:var(--accent);z-index:1}
+  .type-opt .box{border:1.5px solid var(--line);border-radius:14px;padding:16px;background:var(--surface-2);height:100%}
+  .type-opt input:checked + .box{border-color:var(--accent);background:var(--accent-soft)}
+  .type-opt input:focus-visible + .box{outline:2px solid var(--accent);outline-offset:2px}
+  .type-opt .name{font-weight:800;font-size:1.02rem}
+  .type-opt .rate{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--accent);margin:3px 0}
+  .type-opt .desc{color:var(--muted);font-size:.85rem;line-height:1.45}
+  .quick{display:flex;gap:8px;flex-wrap:wrap}
+  .quick button{
+    font:inherit;font-weight:700;font-size:.86rem;cursor:pointer;color:var(--ink);
+    background:var(--surface-2);border:1px solid var(--line);border-radius:999px;
+    padding:8px 14px;min-height:38px;
+  }
+  .quick button:hover{border-color:var(--accent);color:var(--accent)}
+  .btn{
+    font:inherit;font-weight:800;cursor:pointer;border-radius:12px;border:0;
+    padding:13px 22px;min-height:50px;background:var(--accent);color:var(--accent-ink);font-size:.98rem;
+  }
+  .btn:hover{filter:brightness(1.07)}
+  .btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+  .btn.secondary{background:var(--surface-2);color:var(--ink);border:1.5px solid var(--line)}
+  .btn.danger{background:var(--danger);color:#fff}
+  @media (prefers-color-scheme: dark){.btn.danger{color:#2b0d0b}}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap}
+  .btn-row .btn{flex:1;min-width:160px}
+
+  /* ---------- Account detail / result ---------- */
+  .acct-detail{border:1.5px solid var(--line);border-radius:16px;padding:20px;background:var(--surface-2);margin-top:18px}
+  .acct-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .avatar{width:52px;height:52px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;
+    font-weight:800;font-size:1.05rem;flex:none}
+  .acct-head .who{flex:1;min-width:150px}
+  .acct-head .who .nm{font-size:1.15rem;font-weight:800}
+  .acct-head .who .no{color:var(--muted);font-size:.88rem}
+  .badge{font-size:.74rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    padding:5px 11px;border-radius:999px;background:var(--accent-soft);color:var(--ok-ink)}
+  .badge.current{background:var(--warn-soft);color:var(--warn-ink)}
+  .balance-big{margin:16px 0 4px}
+  .balance-big .k{font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .balance-big .v{font-family:"JetBrains Mono",monospace;font-size:clamp(1.7rem,4.5vw,2.3rem);font-weight:700;word-break:break-all}
+  .detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+  .detail-grid .cell{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .detail-grid .k{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .detail-grid .v{font-weight:700;margin-top:3px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .actions button{
+    font:inherit;font-weight:700;font-size:.87rem;cursor:pointer;min-height:42px;
+    background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:9px 15px;
+  }
+  .actions button:hover{border-color:var(--accent);color:var(--accent)}
+  .history{margin-top:18px}
+  .history h4{margin:0 0 6px;font-size:.92rem}
+  .result-box{border:1.5px solid var(--accent);background:var(--accent-soft);border-radius:16px;padding:20px;margin-top:18px}
+  .result-box h3{margin:0 0 12px;font-size:1.05rem;color:var(--ok-ink)}
+  .kv{display:flex;justify-content:space-between;gap:16px;padding:7px 0;border-top:1px dashed var(--line);font-size:.94rem}
+  .kv:first-of-type{border-top:0}
+  .kv .v{font-family:"JetBrains Mono",monospace;font-weight:700;text-align:right}
+  .confirm-box{border:1.5px solid var(--danger);background:var(--danger-soft);border-radius:16px;padding:20px;margin-top:18px}
+  .confirm-box h3{margin:0 0 8px;color:var(--danger);font-size:1.05rem}
+  .confirm-box p{margin:0 0 16px;line-height:1.55}
+  .notice{border:1.5px dashed var(--line);border-radius:16px;padding:26px 22px;text-align:center;color:var(--muted);line-height:1.6}
+  .notice b{color:var(--ink);display:block;font-size:1.05rem;margin-bottom:4px}
+  .notice .btn{margin-top:14px}
+
+  /* ---------- All accounts ---------- */
+  .list-tools{display:grid;grid-template-columns:1fr 190px;gap:12px;margin-bottom:16px}
+  .acct-row{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink);
+    background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;min-height:64px;
+  }
+  .acct-row:hover{border-color:var(--accent)}
+  .acct-row .avatar{width:44px;height:44px;font-size:.92rem}
+  .acct-row .who{flex:1;min-width:0}
+  .acct-row .nm{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .acct-row .meta{color:var(--muted);font-size:.84rem;margin-top:1px}
+  .acct-row .bal{text-align:right}
+  .acct-row .bal .v{font-family:"JetBrains Mono",monospace;font-weight:700}
+  .acct-row .bal .k{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+  .clear-row{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+  .clear-row .hint{max-width:26rem}
+  .link-btn{background:none;border:0;color:var(--danger);font:inherit;font-weight:700;cursor:pointer;padding:10px 6px;min-height:42px}
+
+  /* ---------- Footer note ---------- */
+  .java-note{margin-top:18px;padding:22px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+  .java-note h3{margin:0 0 6px;font-size:1rem}
+  .java-note p{margin:0;color:var(--muted);line-height:1.6;font-size:.93rem;max-width:38rem}
+  .java-note code{font-family:"JetBrains Mono",monospace;background:var(--surface-2);border:1px solid var(--line);
+    border-radius:7px;padding:2px 8px;font-size:.86em;color:var(--ink);white-space:nowrap}
+  .gh-link{display:inline-flex;align-items:center;gap:9px;background:var(--navy);color:#fff;text-decoration:none;
+    font-weight:800;border-radius:12px;padding:13px 20px;min-height:50px}
+  .gh-link svg{width:20px;height:20px;flex:none}
+  .gh-link:hover{background:var(--navy-2)}
+
+  @media (max-width:880px){
+    .hero{grid-template-columns:1fr;padding:24px 20px}
+    .layout{grid-template-columns:1fr}
+    .side{position:static}
+    .menu{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+    .menu-title{grid-column:1/-1}
+    .menu-btn .d{display:none}
+    .menu-btn{gap:9px;padding:10px 8px}
+    .stats{grid-template-columns:1fr 1fr}
+    .java-note{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .wrap{padding:14px 12px 40px}
+    .grid-2,.type-picker{grid-template-columns:1fr}
+    .detail-grid{grid-template-columns:1fr 1fr}
+    .list-tools{grid-template-columns:1fr}
+    .card-pad{padding:18px 16px}
+    .menu-btn .num{display:none}
+    .stat .v{font-size:1.2rem}
+  }
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Hero -->
+  <header class="hero">
+    <div>
+      <p class="byline">Suprit Gupta · Java (OOP) project</p>
+      <h1>Banking Management System</h1>
+      <p class="lede">The running version of the project — create Savings and Current accounts, deposit, withdraw, transfer and calculate interest. Accounts are saved in this browser, so they are still here when you reload.</p>
+    </div>
+    <div class="bank-card" aria-label="Bank summary">
+      <div class="chip" aria-hidden="true"></div>
+      <div class="label">Total balance in bank</div>
+      <div class="total" id="heroTotal">₹0.00</div>
+      <div class="row">
+        <span>Accounts <b id="heroCount">0</b></span>
+        <span>Next account no. <b id="heroNext">1001</b></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Stats -->
+  <section class="stats" aria-label="Summary">
+    <div class="stat"><div class="k">Total balance</div><div class="v mono" id="statTotal">₹0.00</div></div>
+    <div class="stat"><div class="k">Savings accounts</div><div class="v" id="statSavings">0</div></div>
+    <div class="stat"><div class="k">Current accounts</div><div class="v" id="statCurrent">0</div></div>
+    <div class="stat"><div class="k">Transactions</div><div class="v" id="statTxns">0</div></div>
+  </section>
+
+  <div class="layout">
+    <!-- Menu + recent -->
+    <div class="side">
+      <nav class="card menu" aria-label="Bank menu" id="menu">
+        <div class="menu-title">Bank menu</div>
+        <!-- buttons injected by script -->
+      </nav>
+      <section class="card recent" aria-label="Recent transactions">
+        <h3>Recent transactions</h3>
+        <div id="recentList"><p class="empty-note">No transactions yet. Create an account to get started.</p></div>
+      </section>
+    </div>
+
+    <!-- Main column -->
+    <main>
+      <div class="feedback" id="feedback" role="status" aria-live="polite">
+        <div class="msg" id="feedbackMsg"></div>
+        <button type="button" id="feedbackClose" aria-label="Dismiss message">×</button>
+      </div>
+
+      <!-- 1. Create -->
+      <section class="card card-pad panel" id="panel-create" aria-labelledby="h-create">
+        <h2 id="h-create">Create account</h2>
+        <p class="sub">Account numbers start from <b class="mono">1001</b> and increase by one. The next account will be <b class="mono" id="nextAcctLabel">1001</b>.</p>
+        <form id="createForm" novalidate>
+          <div class="field">
+            <label for="createName">Account holder name</label>
+            <input id="createName" type="text" placeholder="e.g. Suprit Gupta" maxlength="60" autocomplete="name" />
+          </div>
+          <div class="field">
+            <label>Account type</label>
+            <div class="type-picker">
+              <label class="type-opt">
+                <input type="radio" name="acctType" id="typeSavings" value="Savings" checked />
+                <span class="box" style="display:block">
+                  <span class="name" style="display:block">Savings</span>
+                  <span class="rate" style="display:block">4% interest / year</span>
+                  <span class="desc" style="display:block">For personal savings. Interest can be calculated and added to the balance.</span>
+                </span>
+              </label>
+              <label class="type-opt">
+                <input type="radio" name="acctType" id="typeCurrent" value="Current" />
+                <span class="box" style="display:block">
+                  <span class="name" style="display:block">Current</span>
+                  <span class="rate" style="display:block">0% interest / year</span>
+                  <span class="desc" style="display:block">For business and everyday transactions. No interest is earned.</span>
+                </span>
+              </label>
+            </div>
+          </div>
+          <div class="field">
+            <label for="createAmount">Opening deposit</label>
+            <div class="amount-wrap"><span class="rs">₹</span>
+              <input id="createAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" />
+            </div>
+            <div class="quick" data-target="createAmount">
+              <button type="button" data-amt="500">₹500</button>
+              <button type="button" data-amt="1000">₹1,000</button>
+              <button type="button" data-amt="5000">₹5,000</button>
+              <button type="button" data-amt="10000">₹10,000</button>
+            </div>
+          </div>
+          <button class="btn" type="submit">Create account</button>
+        </form>
+        <div id="createResult"></div>
+      </section>
+
+      <!-- 2. View -->
+      <section class="card card-pad panel" id="panel-view" aria-labelledby="h-view">
+        <h2 id="h-view">View account</h2>
+        <p class="sub">Pick an account, or type its account number to look it up.</p>
+        <div class="no-accounts"></div>
+        <div class="has-accounts">
+          <form id="viewForm" novalidate>
+            <div class="grid-2">
+              <div class="field">
+                <label for="viewSelect">Select account</label>
+                <select id="viewSelect" class="account-select"></select>
+              </div>
+              <div class="field">
+                <label for="viewNumber">Or enter account number</label>
+                <input id="viewNumber" type="number" inputmode="numeric" min="1001" step="1" placeholder="e.g. 1001" class="mono" />
+              </div>
+            </div>
+            <button class="btn" type="submit">View account</button>
+          </form>
+          <div id="viewResult"></div>
+        </div>
+      </section>
+
+      <!-- 3. Deposit -->
+      <section class="card card-pad panel" id="panel-deposit" aria-labelledby="h-deposit">
+        <h2 id="h-deposit">Deposit money</h2>
+        <p class="sub">Add money to an account. The new balance is shown right away.</p>
+        <div class="no-accounts"></div>
+        <div class="has-accounts">
+          <form id="depositForm" novalidate>
+            <div class="field">
+              <label for="depositSelect">Account</label>
+              <select id="depositSelect" class="account-select"></select>
+              <div class="hint" id="depositHint"></div>
+            </div>
+            <div class="field">
+              <label for="depositAmount">Deposit amount</label>
+              <div class="amount-wrap"><span class="rs">₹</span>
+                <input id="depositAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" />
+              </div>
+              <div class="quick" data-target="depositAmount">
+                <button type="button" data-amt="100">₹100</button>
+                <button type="button" data-amt="500">₹500</button>
+                <button type="button" data-amt="1000">₹1,000</button>
+                <button type="button" data-amt="5000">₹5,000</button>
+              </div>
+            </div>
+            <button class="btn" type="submit">Deposit</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 4. Withdraw -->
+      <section class="card card-pad panel" id="panel-withdraw" aria-labelledby="h-withdraw">
+        <h2 id="h-withdraw">Withdraw money</h2>
+        <p class="sub">Take money out of an account. Withdrawals above the available balance are refused.</p>
+        <div class="no-accounts"></div>
+        <div class="has-accounts">
+          <form id="withdrawForm" novalidate>
+            <div class="field">
+              <label for="withdrawSelect">Account</label>
+              <select id="withdrawSelect" class="account-select"></select>
+              <div class="hint" id="withdrawHint"></div>
+            </div>
+            <div class="field">
+              <label for="withdrawAmount">Withdrawal amount</label>
+              <div class="amount-wrap"><span class="rs">₹</span>
+                <input id="withdrawAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" />
+              </div>
+              <div class="quick" data-target="withdrawAmount">
+                <button type="button" data-amt="100">₹100</button>
+                <button type="button" data-amt="500">₹500</button>
+                <button type="button" data-amt="1000">₹1,000</button>
+                <button type="button" data-amt="5000">₹5,000</button>
+              </div>
+            </div>
+            <button class="btn" type="submit">Withdraw</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 5. Transfer -->
+      <section class="card card-pad panel" id="panel-transfer" aria-labelledby="h-transfer">
+        <h2 id="h-transfer">Transfer money</h2>
+        <p class="sub">Move money from one account to another. Both balances update together.</p>
+        <div class="no-accounts"></div>
+        <div class="has-accounts">
+          <form id="transferForm" novalidate>
+            <div class="grid-2">
+              <div class="field">
+                <label for="transferFrom">From account</label>
+                <select id="transferFrom" class="account-select"></select>
+                <div class="hint" id="transferFromHint"></div>
+              </div>
+              <div class="field">
+                <label for="transferTo">To account</label>
+                <select id="transferTo" class="account-select"></select>
+                <div class="hint" id="transferToHint"></div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="transferAmount">Transfer amount</label>
+              <div class="amount-wrap"><span class="rs">₹</span>
+                <input id="transferAmount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00" />
+              </div>
+              <div class="quick" data-target="transferAmount">
+                <button type="button" data-amt="100">₹100</button>
+                <button type="button" data-amt="500">₹500</button>
+                <button type="button" data-amt="1000">₹1,000</button>
+                <button type="button" data-amt="5000">₹5,000</button>
+              </div>
+            </div>
+            <button class="btn" type="submit">Transfer</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 6. Interest -->
+      <section class="card card-pad panel" id="panel-interest" aria-labelledby="h-interest">
+        <h2 id="h-interest">Calculate interest</h2>
+        <p class="sub">Savings accounts earn <b>4% per year</b>; Current accounts earn <b>0%</b>. Calculate first, then add the interest to the balance if you want.</p>
+        <div class="no-accounts"></div>
+        <div class="has-accounts">
+          <form id="interestForm" novalidate>
+            <div class="grid-2">
+              <div class="field">
+                <label for="interestSelect">Account</label>
+                <select id="interestSelect" class="account-select"></select>
+                <div class="hint" id="interestHint"></div>
+              </div>
+              <div class="field">
+                <label for="interestYears">Time period (years)</label>
+                <input id="interestYears" type="number" inputmode="decimal" min="0" step="0.5" value="1" />
+                <div class="hint">Use 0.5 for six months, 2 for two years, and so on.</div>
+              </div>
+            </div>
+            <button class="btn" type="submit">Calculate interest</button>
+          </form>
+          <div id="interestResult"></div>
+        </div>
+      </section>
+
+      <!-- 7. All accounts -->
+      <section class="card card-pad panel" id="panel-all" aria-labelledby="h-all">
+        <h2 id="h-all">All accounts</h2>
+        <p class="sub" id="allSub">Every account in the bank. Tap one to view it.</p>
+        <div class="no-accounts"></div>
+        <div class="has-accounts">
+          <div class="list-tools">
+            <div class="field">
+              <label for="listSearch">Search by name or account number</label>
+              <input id="listSearch" type="search" placeholder="Search accounts…" />
+            </div>
+            <div class="field">
+              <label for="listFilter">Account type</label>
+              <select id="listFilter">
+                <option value="All">All types</option>
+                <option value="Savings">Savings</option>
+                <option value="Current">Current</option>
+              </select>
+            </div>
+          </div>
+          <div id="accountList"></div>
+          <div class="clear-row">
+            <p class="hint">Accounts are saved in this browser and restored on reload. Clearing removes every saved account and restarts numbering from 1001.</p>
+            <button type="button" class="link-btn" id="clearAllBtn">Clear all saved accounts</button>
+          </div>
+          <div id="clearConfirm"></div>
+        </div>
+      </section>
+
+      <!-- 8. Close -->
+      <section class="card card-pad panel" id="panel-close" aria-labelledby="h-close">
+        <h2 id="h-close">Close account</h2>
+        <p class="sub">Permanently remove an account from the bank. This cannot be undone.</p>
+        <div class="no-accounts"></div>
+        <div class="has-accounts">
+          <form id="closeForm" novalidate>
+            <div class="field">
+              <label for="closeSelect">Account to close</label>
+              <select id="closeSelect" class="account-select"></select>
+              <div class="hint" id="closeHint"></div>
+            </div>
+            <button class="btn danger" type="submit">Close this account</button>
+          </form>
+          <div id="closeConfirm"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Java note -->
+  <footer class="card java-note">
+    <div>
+      <h3>Original project: Java (OOP)</h3>
+      <p>This page runs the same menu-driven system in the browser. The original project is written in Java — compile and run it with <code>javac Main.java &amp;&amp; java Main</code>.</p>
+    </div>
+    <a class="gh-link" href="https://github.com/SupritX/suprit-protfolio/tree/main/banking-management-system" target="_blank" rel="noopener">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>
+      View Java code on GitHub
+    </a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var STORAGE_KEY = "banking-management-system-v1";
+  var SAVINGS_RATE = 0.04;
+
+  /* ---------- State ---------- */
+  var state = load();
+  var currentView = state.accounts.length ? "all" : "create";
+  var viewedNumber = null;
+  var pendingInterest = null; // {number, paise, years}
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        var parsed = JSON.parse(raw);
+        if(parsed && Array.isArray(parsed.accounts) && typeof parsed.next === "number"){
+          if(!Array.isArray(parsed.log)) parsed.log = [];
+          return parsed;
+        }
+      }
+    }catch(e){/* storage unavailable: run in memory */}
+    return { next: 1001, accounts: [], log: [] };
+  }
+  function save(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  /* ---------- Helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function fmt(paise){
+    return "₹" + (paise/100).toLocaleString("en-IN",{minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function initials(name){
+    var parts = name.trim().split(/\s+/);
+    var out = parts[0].charAt(0);
+    if(parts.length > 1) out += parts[parts.length-1].charAt(0);
+    return out.toUpperCase();
+  }
+  function findAccount(number){
+    for(var i=0;i<state.accounts.length;i++){
+      if(state.accounts[i].number === number) return state.accounts[i];
+    }
+    return null;
+  }
+  function parseAmount(input, allowZero){
+    var raw = input.value.trim();
+    if(raw === "") return null;
+    var value = Number(raw);
+    if(!isFinite(value)) return null;
+    var paise = Math.round(value * 100);
+    if(allowZero ? paise < 0 : paise <= 0) return null;
+    return paise;
+  }
+  function addLog(account, kind, amountPaise, note){
+    state.log.unshift({
+      id: Date.now() + "-" + Math.random().toString(36).slice(2,7),
+      ts: Date.now(), account: account.number, name: account.name,
+      kind: kind, amount: amountPaise, note: note || ""
+    });
+    if(state.log.length > 200) state.log.length = 200;
+  }
+  function dateLabel(ts){
+    return new Date(ts).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+  }
+
+  /* ---------- Feedback ---------- */
+  var feedbackTimer = null;
+  function feedback(ok, title, detail){
+    var box = $("feedback");
+    box.className = "feedback show " + (ok ? "ok" : "err");
+    $("feedbackMsg").innerHTML = "<b>" + esc(title) + "</b>" + (detail ? esc(detail) : "");
+    if(feedbackTimer) clearTimeout(feedbackTimer);
+    if(ok) feedbackTimer = setTimeout(hideFeedback, 9000);
+    box.scrollIntoView({block:"nearest", behavior:"smooth"});
+  }
+  function hideFeedback(){ $("feedback").className = "feedback"; }
+  $("feedbackClose").addEventListener("click", hideFeedback);
+
+  /* ---------- Menu ---------- */
+  var MENU = [
+    {id:"create",   label:"Create account",     desc:"Savings or Current",      icon:'<path d="M12 5v14M5 12h14"/>'},
+    {id:"view",     label:"View account",       desc:"Balance and details",     icon:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>'},
+    {id:"deposit",  label:"Deposit",            desc:"Add money",               icon:'<path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/>'},
+    {id:"withdraw", label:"Withdraw",           desc:"Take money out",          icon:'<path d="M12 15V3m0 0 4.5 4.5M12 3 7.5 7.5M4 20h16"/>'},
+    {id:"transfer", label:"Transfer",           desc:"Account to account",      icon:'<path d="M4 7h13m0 0-3.5-3.5M17 7l-3.5 3.5M20 17H7m0 0 3.5 3.5M7 17l3.5-3.5"/>'},
+    {id:"interest", label:"Calculate interest", desc:"4% on Savings",           icon:'<path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>'},
+    {id:"all",      label:"All accounts",       desc:"List every account",      icon:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'},
+    {id:"close",    label:"Close account",      desc:"Remove an account",       icon:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>'}
+  ];
+  var menuEl = $("menu");
+  MENU.forEach(function(item, i){
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "menu-btn";
+    btn.dataset.view = item.id;
+    btn.setAttribute("aria-current", item.id === currentView ? "true" : "false");
+    btn.innerHTML =
+      '<span class="num">' + String(i+1).padStart(2,"0") + '</span>' +
+      '<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + item.icon + '</svg></span>' +
+      '<span><span class="t">' + item.label + '</span><br><span class="d">' + item.desc + '</span></span>';
+    btn.addEventListener("click", function(){ showView(item.id); });
+    menuEl.appendChild(btn);
+  });
+
+  function showView(id){
+    currentView = id;
+    MENU.forEach(function(item){
+      $("panel-" + item.id).classList.toggle("active", item.id === id);
+    });
+    var btns = menuEl.querySelectorAll(".menu-btn");
+    btns.forEach(function(b){ b.setAttribute("aria-current", b.dataset.view === id ? "true" : "false"); });
+  }
+
+  /* ---------- Rendering ---------- */
+  function accountOption(a){
+    return '<option value="' + a.number + '">#' + a.number + " — " + esc(a.name) +
+           " (" + a.type + ") · " + fmt(a.balance) + "</option>";
+  }
+  function renderSelects(){
+    document.querySelectorAll(".account-select").forEach(function(sel){
+      var previous = sel.value;
+      sel.innerHTML = state.accounts.map(accountOption).join("");
+      if(previous && findAccount(Number(previous))) sel.value = previous;
+    });
+    // Transfer "to" should differ from "from" when possible
+    var from = $("transferFrom"), to = $("transferTo");
+    if(state.accounts.length > 1 && from.value === to.value){
+      for(var i=0;i<state.accounts.length;i++){
+        if(String(state.accounts[i].number) !== from.value){ to.value = state.accounts[i].number; break; }
+      }
+    }
+    updateHints();
+  }
+  function hintFor(selectId, hintId, extra){
+    var sel = $(selectId), hint = $(hintId);
+    if(!sel || !hint) return;
+    var a = findAccount(Number(sel.value));
+    hint.innerHTML = a
+      ? "Balance: <b>" + fmt(a.balance) + "</b>" + (extra ? " · " + extra(a) : "")
+      : "";
+  }
+  function updateHints(){
+    hintFor("depositSelect","depositHint");
+    hintFor("withdrawSelect","withdrawHint");
+    hintFor("transferFrom","transferFromHint");
+    hintFor("transferTo","transferToHint");
+    hintFor("interestSelect","interestHint", function(a){
+      return a.type === "Savings" ? "earns 4% per year" : "earns 0% per year";
+    });
+    hintFor("closeSelect","closeHint", function(a){
+      return a.type + " account";
+    });
+  }
+  function renderStats(){
+    var total = 0, savings = 0, current = 0;
+    state.accounts.forEach(function(a){
+      total += a.balance;
+      if(a.type === "Savings") savings++; else current++;
+    });
+    $("heroTotal").textContent = fmt(total);
+    $("heroCount").textContent = state.accounts.length;
+    $("heroNext").textContent = state.next;
+    $("statTotal").textContent = fmt(total);
+    $("statSavings").textContent = savings;
+    $("statCurrent").textContent = current;
+    $("statTxns").textContent = state.log.length;
+    $("nextAcctLabel").textContent = state.next;
+    $("allSub").textContent = state.accounts.length
+      ? state.accounts.length + (state.accounts.length === 1 ? " account" : " accounts") +
+        " in the bank, holding " + fmt(total) + " in total. Tap one to view it."
+      : "Every account in the bank. Tap one to view it.";
+  }
+  function renderEmptyStates(){
+    var has = state.accounts.length > 0;
+    document.querySelectorAll(".no-accounts").forEach(function(el){
+      el.innerHTML = has ? "" :
+        '<div class="notice"><b>No accounts yet</b>Create your first account — it will get account number 1001.' +
+        '<br><button type="button" class="btn" data-goto="create">Create an account</button></div>';
+    });
+    document.querySelectorAll(".has-accounts").forEach(function(el){
+      el.style.display = has ? "" : "none";
+    });
+    document.querySelectorAll("[data-goto]").forEach(function(btn){
+      btn.addEventListener("click", function(){ showView(btn.dataset.goto); });
+    });
+  }
+  function txnRow(t){
+    var amt = "";
+    if(t.amount !== null && t.amount !== undefined){
+      var cls = t.amount >= 0 ? "plus" : "minus";
+      amt = '<span class="amt ' + cls + '">' + (t.amount >= 0 ? "+" : "−") + fmt(Math.abs(t.amount)) + "</span>";
+    }
+    return '<div class="txn"><div><div class="what">' + esc(t.kind) + '</div>' +
+      '<div class="meta">#' + t.account + " · " + esc(t.name) + (t.note ? " · " + esc(t.note) : "") +
+      " · " + dateLabel(t.ts) + '</div></div>' + amt + "</div>";
+  }
+  function renderRecent(){
+    var el = $("recentList");
+    if(!state.log.length){
+      el.innerHTML = '<p class="empty-note">No transactions yet. Create an account to get started.</p>';
+      return;
+    }
+    el.innerHTML = state.log.slice(0, 8).map(txnRow).join("");
+  }
+  function renderList(){
+    var query = $("listSearch").value.trim().toLowerCase();
+    var filter = $("listFilter").value;
+    var rows = state.accounts.filter(function(a){
+      if(filter !== "All" && a.type !== filter) return false;
+      if(query && a.name.toLowerCase().indexOf(query) === -1 &&
+         String(a.number).indexOf(query) === -1) return false;
+      return true;
+    });
+    var el = $("accountList");
+    if(!rows.length){
+      el.innerHTML = '<div class="notice"><b>No matching accounts</b>Try a different search or account type.</div>';
+      return;
+    }
+    el.innerHTML = rows.map(function(a){
+      return '<button type="button" class="acct-row" data-view-acct="' + a.number + '">' +
+        '<span class="avatar">' + esc(initials(a.name)) + "</span>" +
+        '<span class="who"><span class="nm">' + esc(a.name) + '</span>' +
+        '<span class="meta" style="display:block">Account #' + a.number + " · " + a.type +
+        (a.type === "Savings" ? " · 4% interest" : " · 0% interest") + "</span></span>" +
+        '<span class="bal"><span class="k">Balance</span><br><span class="v">' + fmt(a.balance) + "</span></span>" +
+        "</button>";
+    }).join("");
+    el.querySelectorAll("[data-view-acct]").forEach(function(btn){
+      btn.addEventListener("click", function(){ openAccount(Number(btn.dataset.viewAcct)); });
+    });
+  }
+  function accountDetailHtml(a, withActions){
+    var history = state.log.filter(function(t){ return t.account === a.number; }).slice(0, 6);
+    var html =
+      '<div class="acct-detail">' +
+        '<div class="acct-head">' +
+          '<span class="avatar">' + esc(initials(a.name)) + "</span>" +
+          '<span class="who"><span class="nm">' + esc(a.name) + '</span><br>' +
+          '<span class="no">Account number <span class="mono">' + a.number + "</span></span></span>" +
+          '<span class="badge' + (a.type === "Current" ? " current" : "") + '">' + a.type + "</span>" +
+        "</div>" +
+        '<div class="balance-big"><div class="k">Current balance</div><div class="v">' + fmt(a.balance) + "</div></div>" +
+        '<div class="detail-grid">' +
+          '<div class="cell"><div class="k">Account type</div><div class="v">' + a.type + "</div></div>" +
+          '<div class="cell"><div class="k">Interest rate</div><div class="v">' + (a.type === "Savings" ? "4% / year" : "0% / year") + "</div></div>" +
+          '<div class="cell"><div class="k">Opened</div><div class="v">' + dateLabel(a.createdAt) + "</div></div>" +
+        "</div>";
+    if(withActions){
+      html += '<div class="actions">' +
+        '<button type="button" data-act="deposit" data-num="' + a.number + '">Deposit</button>' +
+        '<button type="button" data-act="withdraw" data-num="' + a.number + '">Withdraw</button>' +
+        '<button type="button" data-act="transfer" data-num="' + a.number + '">Transfer from here</button>' +
+        '<button type="button" data-act="interest" data-num="' + a.number + '">Interest</button>' +
+        '<button type="button" data-act="close" data-num="' + a.number + '">Close account</button>' +
+      "</div>";
+    }
+    if(history.length){
+      html += '<div class="history"><h4>Recent activity on this account</h4>' +
+        history.map(txnRow).join("") + "</div>";
+    }
+    return html + "</div>";
+  }
+  function bindActions(container){
+    container.querySelectorAll("[data-act]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var num = btn.dataset.num, act = btn.dataset.act;
+        showView(act);
+        var map = {deposit:"depositSelect", withdraw:"withdrawSelect", transfer:"transferFrom",
+                   interest:"interestSelect", close:"closeSelect"};
+        if(map[act]){ $(map[act]).value = num; updateHints(); }
+        if(act === "interest"){ $("interestResult").innerHTML = ""; pendingInterest = null; }
+        if(act === "close"){ $("closeConfirm").innerHTML = ""; }
+        hideFeedback();
+      });
+    });
+  }
+  function renderViewed(){
+    var box = $("viewResult");
+    var a = viewedNumber !== null ? findAccount(viewedNumber) : null;
+    if(!a){ box.innerHTML = ""; return; }
+    box.innerHTML = accountDetailHtml(a, true);
+    bindActions(box);
+  }
+  function openAccount(number){
+    viewedNumber = number;
+    $("viewSelect").value = number;
+    $("viewNumber").value = "";
+    renderViewed();
+    showView("view");
+  }
+  function renderAll(){
+    renderStats();
+    renderSelects();
+    renderEmptyStates();
+    renderRecent();
+    renderList();
+    renderViewed();
+  }
+
+  /* ---------- Quick amount chips ---------- */
+  document.querySelectorAll(".quick").forEach(function(group){
+    group.querySelectorAll("button").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        $(group.dataset.target).value = btn.dataset.amt;
+        $(group.dataset.target).focus();
+      });
+    });
+  });
+  ["depositSelect","withdrawSelect","transferFrom","transferTo","interestSelect","closeSelect"]
+    .forEach(function(id){
+      $(id).addEventListener("change", function(){
+        updateHints();
+        if(id === "interestSelect"){ $("interestResult").innerHTML = ""; pendingInterest = null; }
+        if(id === "closeSelect"){ $("closeConfirm").innerHTML = ""; }
+      });
+    });
+  $("interestYears").addEventListener("input", function(){
+    $("interestResult").innerHTML = ""; pendingInterest = null;
+  });
+  $("listSearch").addEventListener("input", renderList);
+  $("listFilter").addEventListener("change", renderList);
+
+  /* ---------- 1. Create ---------- */
+  $("createForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = $("createName").value.trim().replace(/\s+/g, " ");
+    if(name.length < 2){
+      feedback(false, "Enter the account holder's name", "The name must be at least 2 characters.");
+      $("createName").focus(); return;
+    }
+    var opening = $("createAmount").value.trim() === "" ? 0 : parseAmount($("createAmount"), true);
+    if(opening === null){
+      feedback(false, "Enter a valid opening deposit", "Use an amount of ₹0 or more.");
+      $("createAmount").focus(); return;
+    }
+    var type = document.querySelector('input[name="acctType"]:checked').value;
+    var account = {
+      number: state.next, name: name, type: type,
+      balance: opening, createdAt: Date.now()
+    };
+    state.next += 1;
+    state.accounts.push(account);
+    addLog(account, "Account opened", opening, type + " account");
+    save(); renderAll();
+    $("createResult").innerHTML =
+      '<div class="result-box"><h3>Account created successfully</h3>' +
+      '<div class="kv"><span>Account number</span><span class="v">' + account.number + "</span></div>" +
+      '<div class="kv"><span>Account holder</span><span class="v">' + esc(account.name) + "</span></div>" +
+      '<div class="kv"><span>Account type</span><span class="v">' + account.type + "</span></div>" +
+      '<div class="kv"><span>Opening balance</span><span class="v">' + fmt(account.balance) + "</span></div>" +
+      '<div class="actions"><button type="button" id="createdViewBtn">View this account</button>' +
+      '<button type="button" id="createdDepositBtn">Deposit money</button></div></div>';
+    $("createdViewBtn").addEventListener("click", function(){ openAccount(account.number); });
+    $("createdDepositBtn").addEventListener("click", function(){
+      showView("deposit"); $("depositSelect").value = account.number; updateHints();
+    });
+    feedback(true, "Account #" + account.number + " created",
+      name + " · " + type + " account · balance " + fmt(account.balance) + ". Saved in this browser.");
+    $("createForm").reset();
+    $("typeSavings").checked = true;
+  });
+
+  /* ---------- 2. View ---------- */
+  $("viewForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var typed = $("viewNumber").value.trim();
+    var number = typed !== "" ? Number(typed) : Number($("viewSelect").value);
+    var account = findAccount(number);
+    if(!account){
+      viewedNumber = null; renderViewed();
+      feedback(false, "Account not found",
+        "There is no account with number " + (typed || number) + ". Check the number and try again.");
+      return;
+    }
+    viewedNumber = account.number;
+    $("viewSelect").value = account.number;
+    renderViewed();
+    feedback(true, "Account #" + account.number + " — " + account.name,
+      account.type + " account · balance " + fmt(account.balance) + ".");
+  });
+  $("viewSelect").addEventListener("change", function(){
+    $("viewNumber").value = "";
+    viewedNumber = Number($("viewSelect").value);
+    renderViewed();
+  });
+
+  /* ---------- 3. Deposit ---------- */
+  $("depositForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var account = findAccount(Number($("depositSelect").value));
+    if(!account){ feedback(false, "Select an account first"); return; }
+    var amount = parseAmount($("depositAmount"), false);
+    if(amount === null){
+      feedback(false, "Enter a valid deposit amount", "The amount must be more than ₹0.");
+      $("depositAmount").focus(); return;
+    }
+    account.balance += amount;
+    addLog(account, "Deposit", amount, "");
+    save(); renderAll();
+    feedback(true, "Deposited " + fmt(amount) + " into account #" + account.number,
+      account.name + "'s new balance is " + fmt(account.balance) + ".");
+    $("depositAmount").value = "";
+  });
+
+  /* ---------- 4. Withdraw ---------- */
+  $("withdrawForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var account = findAccount(Number($("withdrawSelect").value));
+    if(!account){ feedback(false, "Select an account first"); return; }
+    var amount = parseAmount($("withdrawAmount"), false);
+    if(amount === null){
+      feedback(false, "Enter a valid withdrawal amount", "The amount must be more than ₹0.");
+      $("withdrawAmount").focus(); return;
+    }
+    if(amount > account.balance){
+      feedback(false, "Insufficient balance",
+        "Account #" + account.number + " has " + fmt(account.balance) +
+        ", so " + fmt(amount) + " cannot be withdrawn. No money was taken out.");
+      return;
+    }
+    account.balance -= amount;
+    addLog(account, "Withdrawal", -amount, "");
+    save(); renderAll();
+    feedback(true, "Withdrew " + fmt(amount) + " from account #" + account.number,
+      account.name + "'s new balance is " + fmt(account.balance) + ".");
+    $("withdrawAmount").value = "";
+  });
+
+  /* ---------- 5. Transfer ---------- */
+  $("transferForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var from = findAccount(Number($("transferFrom").value));
+    var to = findAccount(Number($("transferTo").value));
+    if(!from || !to){ feedback(false, "Select both accounts first"); return; }
+    if(from.number === to.number){
+      feedback(false, "Choose two different accounts",
+        "Money cannot be transferred from an account to itself.");
+      return;
+    }
+    var amount = parseAmount($("transferAmount"), false);
+    if(amount === null){
+      feedback(false, "Enter a valid transfer amount", "The amount must be more than ₹0.");
+      $("transferAmount").focus(); return;
+    }
+    if(amount > from.balance){
+      feedback(false, "Insufficient balance",
+        "Account #" + from.number + " has " + fmt(from.balance) +
+        ", so " + fmt(amount) + " cannot be transferred. Nothing was moved.");
+      return;
+    }
+    from.balance -= amount;
+    to.balance += amount;
+    addLog(from, "Transfer sent", -amount, "to #" + to.number + " " + to.name);
+    addLog(to, "Transfer received", amount, "from #" + from.number + " " + from.name);
+    save(); renderAll();
+    feedback(true, "Transferred " + fmt(amount) + " from #" + from.number + " to #" + to.number,
+      from.name + ": " + fmt(from.balance) + " · " + to.name + ": " + fmt(to.balance) + ".");
+    $("transferAmount").value = "";
+  });
+
+  /* ---------- 6. Interest ---------- */
+  $("interestForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var account = findAccount(Number($("interestSelect").value));
+    if(!account){ feedback(false, "Select an account first"); return; }
+    var years = Number($("interestYears").value);
+    if(!isFinite(years) || years <= 0 || years > 50){
+      feedback(false, "Enter a valid time period", "Use a number of years between 0 and 50, for example 1 or 0.5.");
+      $("interestYears").focus(); return;
+    }
+    var rate = account.type === "Savings" ? SAVINGS_RATE : 0;
+    var interest = Math.round(account.balance * rate * years);
+    pendingInterest = { number: account.number, paise: interest, years: years };
+    var yearsLabel = years + (years === 1 ? " year" : " years");
+    var html =
+      '<div class="result-box"><h3>Interest for account #' + account.number + " — " + esc(account.name) + "</h3>" +
+      '<div class="kv"><span>Account type</span><span class="v">' + account.type + "</span></div>" +
+      '<div class="kv"><span>Current balance</span><span class="v">' + fmt(account.balance) + "</span></div>" +
+      '<div class="kv"><span>Interest rate</span><span class="v">' + (rate * 100) + "% per year</span></div>" +
+      '<div class="kv"><span>Time period</span><span class="v">' + yearsLabel + "</span></div>" +
+      '<div class="kv"><span>Interest earned</span><span class="v">' + fmt(interest) + "</span></div>" +
+      '<div class="kv"><span>Balance after adding interest</span><span class="v">' + fmt(account.balance + interest) + "</span></div>";
+    if(account.type === "Current"){
+      html += '<p class="hint" style="margin:12px 0 0">Current accounts earn 0% interest, so there is nothing to add. Open a Savings account to earn 4% per year.</p>';
+    } else if(interest === 0){
+      html += '<p class="hint" style="margin:12px 0 0">The balance is ' + fmt(account.balance) + ', so the interest for this period is ₹0.00. Deposit money first, then calculate again.</p>';
+    } else {
+      html += '<div class="btn-row" style="margin-top:16px">' +
+        '<button type="button" class="btn" id="addInterestBtn">Add ' + fmt(interest) + ' interest to balance</button></div>';
+    }
+    html += "</div>";
+    $("interestResult").innerHTML = html;
+    var addBtn = $("addInterestBtn");
+    if(addBtn){
+      addBtn.addEventListener("click", function(){
+        if(!pendingInterest) return;
+        var acct = findAccount(pendingInterest.number);
+        if(!acct) return;
+        acct.balance += pendingInterest.paise;
+        addLog(acct, "Interest added", pendingInterest.paise,
+               "4% for " + pendingInterest.years + (pendingInterest.years === 1 ? " year" : " years"));
+        var added = pendingInterest.paise;
+        pendingInterest = null;
+        save(); renderAll();
+        $("interestResult").innerHTML =
+          '<div class="result-box"><h3>Interest added</h3>' +
+          '<div class="kv"><span>Interest credited</span><span class="v">' + fmt(added) + "</span></div>" +
+          '<div class="kv"><span>New balance</span><span class="v">' + fmt(acct.balance) + "</span></div></div>";
+        feedback(true, "Added " + fmt(added) + " interest to account #" + acct.number,
+          acct.name + "'s new balance is " + fmt(acct.balance) + ".");
+      });
+    }
+    feedback(true, "Interest calculated: " + fmt(interest),
+      account.type + " account #" + account.number + " at " + (rate * 100) + "% for " + yearsLabel + ".");
+  });
+
+  /* ---------- 8. Close ---------- */
+  $("closeForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var account = findAccount(Number($("closeSelect").value));
+    if(!account){ feedback(false, "Select an account first"); return; }
+    $("closeConfirm").innerHTML =
+      '<div class="confirm-box"><h3>Close account #' + account.number + "?</h3>" +
+      "<p>This permanently removes <b>" + esc(account.name) + "</b>'s " + account.type +
+      " account, which currently holds <b>" + fmt(account.balance) + "</b>. This cannot be undone.</p>" +
+      '<div class="btn-row"><button type="button" class="btn danger" id="confirmCloseBtn">Yes, close account #' + account.number + "</button>" +
+      '<button type="button" class="btn secondary" id="cancelCloseBtn">Cancel</button></div></div>';
+    $("cancelCloseBtn").addEventListener("click", function(){ $("closeConfirm").innerHTML = ""; });
+    $("confirmCloseBtn").addEventListener("click", function(){
+      var closing = findAccount(account.number);
+      if(!closing) return;
+      addLog(closing, "Account closed", null, "balance was " + fmt(closing.balance));
+      state.accounts = state.accounts.filter(function(a){ return a.number !== closing.number; });
+      if(viewedNumber === closing.number) viewedNumber = null;
+      save(); renderAll();
+      $("closeConfirm").innerHTML = "";
+      feedback(true, "Account #" + closing.number + " closed",
+        closing.name + "'s " + closing.type + " account has been removed from the bank.");
+      if(!state.accounts.length) showView("create");
+    });
+  });
+
+  /* ---------- Clear all ---------- */
+  $("clearAllBtn").addEventListener("click", function(){
+    $("clearConfirm").innerHTML =
+      '<div class="confirm-box"><h3>Clear all saved accounts?</h3>' +
+      "<p>Every account and transaction saved in this browser will be deleted, and account numbering will restart from 1001. This cannot be undone.</p>" +
+      '<div class="btn-row"><button type="button" class="btn danger" id="confirmClearBtn">Yes, clear everything</button>' +
+      '<button type="button" class="btn secondary" id="cancelClearBtn">Cancel</button></div></div>';
+    $("cancelClearBtn").addEventListener("click", function(){ $("clearConfirm").innerHTML = ""; });
+    $("confirmClearBtn").addEventListener("click", function(){
+      state = { next: 1001, accounts: [], log: [] };
+      viewedNumber = null; pendingInterest = null;
+      save(); renderAll();
+      $("clearConfirm").innerHTML = "";
+      $("createResult").innerHTML = "";
+      feedback(true, "All accounts cleared", "The bank is empty and the next account number is 1001.");
+      showView("create");
+    });
+  });
+
+  /* ---------- Start ---------- */
+  renderAll();
+  showView(currentView);
+})();
+</script>
+</body>
+</html>
