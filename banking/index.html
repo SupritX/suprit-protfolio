@@ -217,6 +217,31 @@
   .clear-row .hint{max-width:26rem}
   .link-btn{background:none;border:0;color:var(--danger);font:inherit;font-weight:700;cursor:pointer;padding:10px 6px;min-height:42px}
 
+  /* ---------- Download ---------- */
+  .download-bar{padding:20px 22px;margin:0 0 18px;display:grid;grid-template-columns:1fr auto;gap:16px 22px;align-items:center}
+  .download-bar h2{margin:0 0 4px;font-size:1.15rem;font-weight:800}
+  .download-bar p,.dl-hint{margin:0;color:var(--muted);line-height:1.55;font-size:.93rem;max-width:36rem}
+  .dl-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .dl-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;text-align:center}
+  .dl-btn svg{width:18px;height:18px;flex:none}
+  .dl-btn.navy{background:var(--navy);color:#fff}
+  .dl-btn.navy:hover{background:var(--navy-2);filter:none}
+  .dl-option{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+  .dl-option:first-of-type{border-top:0;padding-top:2px}
+  .dl-option h3{margin:0 0 3px;font-size:1rem}
+  .dl-option p{margin:0;color:var(--muted);line-height:1.55;font-size:.92rem;max-width:30rem}
+  .dl-option .dl-btn{flex:none;min-width:210px}
+  @media (max-width:880px){
+    .download-bar{grid-template-columns:1fr}
+    .dl-actions{justify-content:flex-start}
+    .dl-actions .dl-btn{flex:1 1 200px}
+  }
+  @media (max-width:560px){
+    .dl-option{flex-direction:column;align-items:stretch}
+    .dl-option .dl-btn{min-width:0;width:100%}
+    .dl-actions .dl-btn{flex-basis:100%}
+  }
+
   /* ---------- Footer note ---------- */
   .java-note{margin-top:18px;padding:22px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
   .java-note h3{margin:0 0 6px;font-size:1rem}
@@ -278,6 +303,28 @@
     <div class="stat"><div class="k">Savings accounts</div><div class="v" id="statSavings">0</div></div>
     <div class="stat"><div class="k">Current accounts</div><div class="v" id="statCurrent">0</div></div>
     <div class="stat"><div class="k">Transactions</div><div class="v" id="statTxns">0</div></div>
+  </section>
+
+  <!-- Download -->
+  <section class="card download-bar" aria-labelledby="h-download-bar">
+    <div>
+      <h2 id="h-download-bar">Download</h2>
+      <p class="dl-hint">Download all accounts and their transaction history as a CSV or TXT file, or get the Java project files.</p>
+    </div>
+    <div class="dl-actions">
+      <button type="button" class="btn dl-btn dl-csv">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>
+        Download CSV
+      </button>
+      <button type="button" class="btn secondary dl-btn dl-txt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>
+        Download TXT statement
+      </button>
+      <a class="btn navy dl-btn" href="https://github.com/SupritX/suprit-protfolio/tree/main/banking-management-system" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>
+        Java project (Main.java)
+      </a>
+    </div>
   </section>
 
   <div class="layout">
@@ -535,6 +582,43 @@
           <div id="closeConfirm"></div>
         </div>
       </section>
+
+      <!-- 9. Download -->
+      <section class="card card-pad panel" id="panel-download" aria-labelledby="h-download">
+        <h2 id="h-download">Download</h2>
+        <p class="sub">Save a copy of everything in the bank, or download the original Java project.</p>
+        <p class="dl-hint" style="margin-bottom:14px">Download all accounts and their transaction history as a CSV or TXT file, or get the Java project files.</p>
+        <div class="dl-option">
+          <div>
+            <h3>Accounts &amp; transactions — CSV</h3>
+            <p>Every account with its balance, plus the full transaction history. Opens in Excel or Google Sheets.</p>
+          </div>
+          <button type="button" class="btn dl-btn dl-csv">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>
+            Download CSV
+          </button>
+        </div>
+        <div class="dl-option">
+          <div>
+            <h3>Bank statement — TXT</h3>
+            <p>A readable statement listing each account, its balance and its own transaction history.</p>
+          </div>
+          <button type="button" class="btn secondary dl-btn dl-txt">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>
+            Download TXT statement
+          </button>
+        </div>
+        <div class="dl-option">
+          <div>
+            <h3>Java project files — Main.java</h3>
+            <p>The original Java (OOP) project on GitHub. Open the folder and download <b class="mono">Main.java</b> from there, then run <b class="mono">javac Main.java &amp;&amp; java Main</b>.</p>
+          </div>
+          <a class="btn navy dl-btn" href="https://github.com/SupritX/suprit-protfolio/tree/main/banking-management-system" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/></svg>
+            Download from GitHub
+          </a>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -645,7 +729,8 @@
     {id:"transfer", label:"Transfer",           desc:"Account to account",      icon:'<path d="M4 7h13m0 0-3.5-3.5M17 7l-3.5 3.5M20 17H7m0 0 3.5 3.5M7 17l3.5-3.5"/>'},
     {id:"interest", label:"Calculate interest", desc:"4% on Savings",           icon:'<path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>'},
     {id:"all",      label:"All accounts",       desc:"List every account",      icon:'<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'},
-    {id:"close",    label:"Close account",      desc:"Remove an account",       icon:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>'}
+    {id:"close",    label:"Close account",      desc:"Remove an account",       icon:'<circle cx="12" cy="12" r="9"/><path d="m9 9 6 6m0-6-6 6"/>'},
+    {id:"download", label:"Download",           desc:"CSV, TXT & Java code",    icon:'<path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16"/>'}
   ];
   var menuEl = $("menu");
   MENU.forEach(function(item, i){
@@ -855,6 +940,7 @@
     renderRecent();
     renderList();
     renderViewed();
+    renderDownloadState();
   }
 
   /* ---------- Quick amount chips ---------- */
@@ -1116,6 +1202,125 @@
       $("createResult").innerHTML = "";
       feedback(true, "All accounts cleared", "The bank is empty and the next account number is 1001.");
       showView("create");
+    });
+  });
+
+  /* ---------- Download ---------- */
+  function renderDownloadState(){
+    var has = state.accounts.length > 0;
+    document.querySelectorAll(".dl-csv, .dl-txt").forEach(function(btn){
+      btn.disabled = !has;
+      btn.title = has ? "" : "Create an account first";
+    });
+    document.querySelectorAll(".dl-hint").forEach(function(el){
+      el.textContent = has
+        ? "Download all " + state.accounts.length + (state.accounts.length === 1 ? " account" : " accounts") +
+          " and their transaction history as a CSV or TXT file, or get the Java project files."
+        : "Create an account first to download its data as CSV or TXT. The Java project files can be downloaded any time.";
+    });
+  }
+  function fileDate(){
+    var d = new Date();
+    function pad(n){ return String(n).padStart(2, "0"); }
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+  function rupees(paise){ return (paise / 100).toFixed(2); }
+  function csvCell(value){
+    var s = String(value === null || value === undefined ? "" : value);
+    if(/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  function csvRow(cells){ return cells.map(csvCell).join(","); }
+  function totalBalance(){
+    return state.accounts.reduce(function(sum, a){ return sum + a.balance; }, 0);
+  }
+  function buildCsv(){
+    var lines = [];
+    lines.push(csvRow(["Banking Management System — Accounts and Transaction History"]));
+    lines.push(csvRow(["Exported on", new Date().toLocaleString("en-IN")]));
+    lines.push(csvRow(["Total accounts", state.accounts.length]));
+    lines.push(csvRow(["Total balance (INR)", rupees(totalBalance())]));
+    lines.push("");
+    lines.push(csvRow(["ACCOUNTS"]));
+    lines.push(csvRow(["Account Number", "Account Holder", "Account Type", "Interest Rate", "Balance (INR)", "Opened On"]));
+    state.accounts.forEach(function(a){
+      lines.push(csvRow([a.number, a.name, a.type,
+        a.type === "Savings" ? "4% per year" : "0% per year",
+        rupees(a.balance), dateLabel(a.createdAt)]));
+    });
+    lines.push("");
+    lines.push(csvRow(["TRANSACTION HISTORY"]));
+    lines.push(csvRow(["Date", "Account Number", "Account Holder", "Transaction", "Amount (INR)", "Note"]));
+    state.log.slice().reverse().forEach(function(t){
+      lines.push(csvRow([dateLabel(t.ts), t.account, t.name, t.kind,
+        t.amount === null || t.amount === undefined ? "" : rupees(t.amount), t.note || ""]));
+    });
+    return "\uFEFF" + lines.join("\r\n") + "\r\n";
+  }
+  function txnLine(t){
+    var amt = (t.amount === null || t.amount === undefined)
+      ? ""
+      : "  " + (t.amount >= 0 ? "+" : "-") + fmt(Math.abs(t.amount));
+    return "  " + dateLabel(t.ts) + "  " + t.kind + amt + (t.note ? "  (" + t.note + ")" : "");
+  }
+  function buildTxt(){
+    var rule = "============================================================";
+    var lines = [rule, "BANKING MANAGEMENT SYSTEM", "Accounts and Transaction Statement", rule,
+      "Exported on: " + new Date().toLocaleString("en-IN"),
+      "Total accounts: " + state.accounts.length,
+      "Total balance: " + fmt(totalBalance()), ""];
+    state.accounts.forEach(function(a){
+      lines.push("------------------------------------------------------------");
+      lines.push("Account #" + a.number + " — " + a.name);
+      lines.push("Type: " + a.type + "  |  Interest: " + (a.type === "Savings" ? "4% per year" : "0% per year") +
+        "  |  Opened: " + dateLabel(a.createdAt));
+      lines.push("Balance: " + fmt(a.balance));
+      lines.push("Transaction history:");
+      var history = state.log.filter(function(t){ return t.account === a.number; }).reverse();
+      if(history.length){
+        history.forEach(function(t){ lines.push(txnLine(t)); });
+      } else {
+        lines.push("  No transactions recorded.");
+      }
+      lines.push("");
+    });
+    var known = {};
+    state.accounts.forEach(function(a){ known[a.number] = true; });
+    var other = state.log.filter(function(t){ return !known[t.account]; }).reverse();
+    if(other.length){
+      lines.push("------------------------------------------------------------");
+      lines.push("Transactions on closed accounts:");
+      other.forEach(function(t){
+        lines.push("  Account #" + t.account + " — " + t.name);
+        lines.push(txnLine(t));
+      });
+      lines.push("");
+    }
+    lines.push(rule);
+    return lines.join("\n") + "\n";
+  }
+  function downloadFile(filename, content, type){
+    var blob = new Blob([content], {type: type});
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    feedback(true, "Download started", filename + " — all accounts and their transaction history.");
+  }
+  document.querySelectorAll(".dl-csv").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(!state.accounts.length){ feedback(false, "No accounts to download", "Create an account first."); return; }
+      downloadFile("banking-accounts-and-transactions-" + fileDate() + ".csv", buildCsv(), "text/csv;charset=utf-8");
+    });
+  });
+  document.querySelectorAll(".dl-txt").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(!state.accounts.length){ feedback(false, "No accounts to download", "Create an account first."); return; }
+      downloadFile("banking-statement-" + fileDate() + ".txt", buildTxt(), "text/plain;charset=utf-8");
     });
   });
 
