@@ -5,6 +5,22 @@
 //           interest calculation, file handling (data persists in
 //           accounts.txt), menu-driven console interface.
 //
+// OOP concepts used in this file:
+//   1. Encapsulation  - Account keeps its fields private and exposes
+//                        them only through getters (and controlled
+//                        deposit/withdraw methods).
+//   2. Abstraction    - Account is an abstract class: it defines WHAT
+//                        every account must do (withdraw, annualInterest,
+//                        getAccountType) without saying HOW; the details
+//                        live in the subclasses.
+//   3. Inheritance    - SavingsAccount and CurrentAccount extend Account
+//                        and reuse its fields, constructor, deposit(),
+//                        display() and file format.
+//   4. Polymorphism   - Bank stores every account as an Account
+//                        (List<Account>) and calls account.withdraw() /
+//                        account.annualInterest(); Java runs the version
+//                        belonging to the real account type at runtime.
+//
 // Compile: javac Main.java
 // Run:     java Main
 
@@ -18,47 +34,59 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-/** One bank account: data + behaviour in a single class. */
-class Account {
+// ---------------------------------------------------------------------------
+// ABSTRACTION + ENCAPSULATION
+// ---------------------------------------------------------------------------
+/**
+ * Abstract base class for every bank account.
+ *
+ * ABSTRACTION: this class declares the behaviour every account must have
+ * (withdraw, annualInterest, getAccountType) as abstract methods - it does
+ * not implement them, because Savings and Current accounts behave
+ * differently. Code that uses an account only needs to know this contract.
+ *
+ * ENCAPSULATION: all fields are private. Outside code can read them only
+ * through getters, and can change the balance only through deposit() /
+ * withdraw(), so the balance can never be set to an invalid value directly.
+ */
+abstract class Account {
     private final int accountNumber;
     private final String holderName;
-    private final String accountType; // "Savings" or "Current"
     private double balance;
 
-    public Account(int accountNumber, String holderName, String accountType,
-                   double balance) {
+    protected Account(int accountNumber, String holderName, double balance) {
         this.accountNumber = accountNumber;
         this.holderName = holderName;
-        this.accountType = accountType;
         this.balance = balance;
     }
 
+    // -- Encapsulation: read-only access to the private fields -------------
     public int getAccountNumber() { return accountNumber; }
     public String getHolderName() { return holderName; }
-    public String getAccountType() { return accountType; }
     public double getBalance() { return balance; }
 
+    /** Subclasses use this to change the balance in a controlled way. */
+    protected void setBalance(double balance) { this.balance = balance; }
+
+    /** Shared behaviour: every account type deposits the same way. */
     public boolean deposit(double amount) {
         if (amount <= 0) return false;
         balance += amount;
         return true;
     }
 
-    /** Withdrawal fails (returns false) if the amount is invalid or the
-     *  balance would go below zero. */
-    public boolean withdraw(double amount) {
-        if (amount <= 0 || balance - amount < 0) return false;
-        balance -= amount;
-        return true;
-    }
+    // -- Abstraction: each account type defines these for itself -----------
+    /** The account type name, e.g. "Savings" or "Current". */
+    public abstract String getAccountType();
 
-    /** Interest: 4% per year on Savings accounts, 0% on Current accounts. */
-    public double annualInterest() {
-        if (accountType.equalsIgnoreCase("Savings")) {
-            return balance * Main.SAVINGS_INTEREST_RATE / 100.0;
-        }
-        return 0.0;
-    }
+    /** Withdrawal rule differs per account type (see subclasses). */
+    public abstract boolean withdraw(double amount);
+
+    /** Interest earned in one year, in rupees. */
+    public abstract double annualInterest();
+
+    /** The interest rate used by this account type, in percent per year. */
+    public abstract double getInterestRate();
 
     public void addInterest() {
         balance += annualInterest();
@@ -68,35 +96,121 @@ class Account {
         System.out.println("\n----------------------------------------");
         System.out.println("Account No.  : " + accountNumber);
         System.out.println("Holder Name  : " + holderName);
-        System.out.println("Account Type : " + accountType);
+        System.out.println("Account Type : " + getAccountType());
         System.out.printf("Balance      : Rs. %.2f%n", balance);
         System.out.println("----------------------------------------");
     }
 
     /** One line in the data file: number|holder|type|balance */
     public String serialize() {
-        return accountNumber + "|" + holderName + "|" + accountType
+        return accountNumber + "|" + holderName + "|" + getAccountType()
                 + "|" + String.format("%.2f", balance);
     }
 
-    /** Parses one data-file line; returns null if the line is corrupt. */
+    /**
+     * Parses one data-file line and builds the right subclass
+     * (Polymorphism: the returned object is an Account, but at runtime
+     * it is a SavingsAccount or a CurrentAccount).
+     * Returns null if the line is corrupt.
+     */
     public static Account deserialize(String line) {
         String[] parts = line.split("\\|", -1);
         if (parts.length != 4) return null;
         try {
             int number = Integer.parseInt(parts[0].trim());
             double balance = Double.parseDouble(parts[3].trim());
-            if (number <= 0 || balance < 0
-                    || parts[1].trim().isEmpty()
+            if (number <= 0 || parts[1].trim().isEmpty()
                     || parts[2].trim().isEmpty()) {
                 return null;
             }
-            return new Account(number, parts[1].trim(), parts[2].trim(),
-                               balance);
+            String type = parts[2].trim();
+            if (type.equalsIgnoreCase("Savings")) {
+                return new SavingsAccount(number, parts[1].trim(), balance);
+            }
+            if (type.equalsIgnoreCase("Current")) {
+                return new CurrentAccount(number, parts[1].trim(), balance);
+            }
+            return null;
         } catch (NumberFormatException e) {
             return null;
         }
     }
+}
+
+// ---------------------------------------------------------------------------
+// INHERITANCE + POLYMORPHISM
+// ---------------------------------------------------------------------------
+/**
+ * INHERITANCE: SavingsAccount extends Account, so it inherits the private
+ * fields, the getters, deposit(), display() and serialize() without
+ * rewriting them.
+ *
+ * POLYMORPHISM: it OVERRIDES withdraw(), annualInterest() and
+ * getAccountType() with Savings rules - 4% interest per year, and the
+ * balance may never go below zero.
+ */
+class SavingsAccount extends Account {
+    public static final double INTEREST_RATE = 4.0; // 4% per annum
+
+    public SavingsAccount(int accountNumber, String holderName,
+                          double balance) {
+        super(accountNumber, holderName, balance);
+    }
+
+    @Override
+    public String getAccountType() { return "Savings"; }
+
+    @Override
+    public double getInterestRate() { return INTEREST_RATE; }
+
+    @Override
+    public boolean withdraw(double amount) {
+        if (amount <= 0 || getBalance() - amount < 0) return false;
+        setBalance(getBalance() - amount);
+        return true;
+    }
+
+    @Override
+    public double annualInterest() {
+        return getBalance() * INTEREST_RATE / 100.0;
+    }
+}
+
+/**
+ * INHERITANCE: CurrentAccount also extends Account and reuses everything
+ * in the base class.
+ *
+ * POLYMORPHISM: it OVERRIDES the same methods with Current-account rules
+ * - 0% interest, but an overdraft of up to Rs. 5,000 is allowed, so the
+ * balance may go down to -5000. The same call, account.withdraw(amount),
+ * behaves differently depending on the real account type.
+ */
+class CurrentAccount extends Account {
+    public static final double INTEREST_RATE = 0.0;
+    public static final double OVERDRAFT_LIMIT = 5000.0;
+
+    public CurrentAccount(int accountNumber, String holderName,
+                          double balance) {
+        super(accountNumber, holderName, balance);
+    }
+
+    @Override
+    public String getAccountType() { return "Current"; }
+
+    @Override
+    public double getInterestRate() { return INTEREST_RATE; }
+
+    @Override
+    public boolean withdraw(double amount) {
+        if (amount <= 0 || getBalance() - amount < -OVERDRAFT_LIMIT) {
+            return false;
+        }
+        setBalance(getBalance() - amount);
+        return true;
+    }
+
+    @Override
+    public double annualInterest() { return 0.0; }
 }
 
 /** Owns all accounts and the data file (file handling lives here). */
@@ -115,19 +229,23 @@ class Bank {
         String type;
         while (true) {
             type = readLine("Enter account type (Savings / Current): ");
-            if (type.equalsIgnoreCase("Savings")) {
-                type = "Savings";
-                break;
-            }
-            if (type.equalsIgnoreCase("Current")) {
-                type = "Current";
+            if (type.equalsIgnoreCase("Savings")
+                    || type.equalsIgnoreCase("Current")) {
                 break;
             }
             System.out.println("Account type must be Savings or Current.");
         }
         double opening = readNonNegativeAmount("Enter opening balance (Rs.): ");
         int number = nextAccountNumber();
-        accounts.add(new Account(number, name, type, opening));
+        // Polymorphism: the new object is stored as an Account, but at
+        // runtime it is a SavingsAccount or a CurrentAccount.
+        Account account;
+        if (type.equalsIgnoreCase("Savings")) {
+            account = new SavingsAccount(number, name, opening);
+        } else {
+            account = new CurrentAccount(number, name, opening);
+        }
+        accounts.add(account);
         saveToFile();
         System.out.println("\nAccount created successfully!");
         System.out.println("Your account number is: " + number);
@@ -162,8 +280,15 @@ class Bank {
             return;
         }
         double amount = readAmount("Enter amount to withdraw (Rs.): ");
+        // Polymorphism: this calls SavingsAccount.withdraw() or
+        // CurrentAccount.withdraw() depending on the real account type.
         if (!account.withdraw(amount)) {
-            System.out.println("Withdrawal failed: insufficient balance.");
+            if (account instanceof CurrentAccount) {
+                System.out.println("Withdrawal failed: overdraft limit is "
+                        + "Rs. " + (int) CurrentAccount.OVERDRAFT_LIMIT + ".");
+            } else {
+                System.out.println("Withdrawal failed: insufficient balance.");
+            }
             System.out.printf("Current balance: Rs. %.2f%n",
                               account.getBalance());
             return;
@@ -206,11 +331,14 @@ class Bank {
             System.out.println("Account not found.");
             return;
         }
+        // Polymorphism: annualInterest() runs the Savings (4%) or
+        // Current (0%) version depending on the real account type.
         double interest = account.annualInterest();
         System.out.println("\nAccount No. : " + account.getAccountNumber());
+        System.out.println("Account Type: " + account.getAccountType());
         System.out.printf("Balance     : Rs. %.2f%n", account.getBalance());
-        System.out.printf("Interest    : Rs. %.2f per year (%.1f%% p.a., Savings only)%n",
-                interest, Main.SAVINGS_INTEREST_RATE);
+        System.out.printf("Interest    : Rs. %.2f per year (%.1f%% p.a.)%n",
+                interest, account.getInterestRate());
         if (interest <= 0) return;
         String answer = readLine("Add this interest to the balance? (y/n): ");
         if (answer.equalsIgnoreCase("y") || answer.equalsIgnoreCase("yes")) {

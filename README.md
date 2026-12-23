@@ -61,7 +61,7 @@ A full ChatGPT-like chatbot with a Muse-style interface: multi-turn conversation
 
 ### 🏦 Banking Management System
 
-Menu-driven banking system with account management, deposits and withdrawals, transfers, interest calculation (4% on Savings), and file handling — built with Java and object-oriented programming.
+Menu-driven banking system with account management, deposits and withdrawals, transfers, interest calculation (4% on Savings), and file handling — built in Java (OOP) — Encapsulation, Inheritance, Polymorphism, Abstraction.
 
 *Java, OOP*
 👉 Code: [banking-management-system/](banking-management-system/) — run with `javac Main.java && java Main`
