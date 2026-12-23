@@ -698,6 +698,8 @@ var PROJECTS = [
     id: "handy", cats: ["web","ai"], tag: "Full-stack · Web",
     name: "Handy Hire",
     tagline: "A full-stack platform connecting customers with daily wage workers — with booking, worker verification and AI-based recommendations.",
+    note: "Main project: the functional full-stack app — open it from Suprit's Muse chat. Alternative: a static code demo on GitHub Pages, so the code can be shown.",
+    static: "https://supritx.github.io/suprit-protfolio/handy-hire/",
     tech: ["HTML","CSS","JavaScript","MySQL","Cloud Services"],
     bullets: [
       "Built a full-stack platform connecting customers with daily wage workers.",
@@ -806,6 +808,8 @@ function openProject(i){
     '<div class="modal-body"><h3 id="modalTitle">' + esc(p.name) + '</h3><p class="tagline">' + esc(p.tagline) + "</p>" +
     '<div class="tech">' + p.tech.map(function(t){ return "<span>" + esc(t) + "</span>"; }).join("") + "</div>" +
     "<ul>" + p.bullets.map(function(b){ return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>" +
+    (p.note ? '<p class="tagline">' + esc(p.note) + "</p>" : "") +
+    (p.static ? '<p class="tagline"><a href="' + esc(p.static) + '" target="_blank" rel="noopener">Static code demo (GitHub Pages) — alternative</a></p>' : "") +
     '<div class="modal-actions">' +
     '<button class="btn primary" type="button" id="modalAsk">Ask ChatX about this</button>' +
     '<a class="btn" href="#contact" id="modalContact">Hire Suprit</a></div></div>';

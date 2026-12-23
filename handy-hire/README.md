@@ -23,15 +23,15 @@ A full-stack platform connecting customers with daily-wage workers and home-serv
 
 18 demo professionals, clearly labelled demo. Checkout is a labelled demo — **no real money moves**.
 
-## Where it lives (hosting)
+## Which version is the main project?
 
-Handy Hire now has a **static version hosted on GitHub Pages (free)** — the full app in one file, no server needed, data saved in your browser:
+**The main Handy Hire project is the functional full-stack app** — the live interactive app with bookings, live tracking, in-app chat, video consultation and the worker view, opened from Suprit's Muse chat / the portfolio. That is the real project.
 
-- **Live app:** https://supritx.github.io/suprit-protfolio/handy-hire/
+**The static version is an alternative, not the main project.** It exists so the code can be shown on GitHub/LinkedIn if someone asks whether there is code:
+
+- **Static code demo (alternative):** https://supritx.github.io/suprit-protfolio/handy-hire/ — the same features in demo form in a single file, no server needed, data saved in your browser.
 - **Code:** [index.html](index.html) in this folder — HTML + CSS + JavaScript in a single file. Open it in any browser and it works.
-- **Portfolio showcase (live on GitHub Pages, free):** https://supritx.github.io/suprit-protfolio/ — the Handy Hire project card is on the homepage
-
-The original full-stack version still runs as a Muse space — open the Handy Hire app from Suprit's Muse chat. The static version here has the same features (categories, AI Match, booking, cart, tracking simulation, chat, Plus, worker view) with data in localStorage instead of a server.
+- **Portfolio showcase (live on GitHub Pages, free):** https://supritx.github.io/suprit-protfolio/ — the Handy Hire project card is on the homepage, with the functional app first and the static code demo labelled as the alternative.
 
 ## Tech
 
