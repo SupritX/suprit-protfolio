@@ -67,6 +67,15 @@ Menu-driven banking system with account management, deposits and withdrawals, tr
 👉 Code: [banking-management-system/](banking-management-system/) — run with `javac Main.java && java Main`
 👉 Try the running app: https://supritx.github.io/suprit-protfolio/banking/
 
+### 🛠️ Handy Hire — Urban Company-style Home Services App
+
+A full-stack platform connecting customers with daily-wage workers and home-service professionals — Urban Company (UrbanClap) style, with more advanced features. 9 service categories (Salon, Cleaning, Appliance Repair, Plumbing, Electrical, Carpentry, Painting, Pest Control, Masonry) with fixed-price packages, instant price estimator, slot booking with UPI / card / cash payment, professional profiles with ratings, reviews and ID + background-checked badges, favourites, rebooking and post-service ratings, offers and Handy Hire Plus membership (15% off, free emergency visits, double points). Beyond Urban Company: AI Match ranking by job, rating, price and distance; live GPS tracking with distance/ETA; in-app chat; free video consultation; emergency same-day booking; multi-service combo cart with 10% off; loyalty points and referral rewards; and a worker app view with jobs, earnings and schedule. 18 demo professionals (clearly labelled demo; checkout is a demo — no real money moves).
+
+*JavaScript · Full-stack · AI Match · Live tracking*
+👉 See it on the portfolio: https://supritx.github.io/suprit-protfolio/ (Handy Hire project card)
+👉 Project details: [handy-hire/](handy-hire/)
+> Hosting note: Handy Hire is a full-stack app, so the interactive app itself runs as a Muse space (open it from Suprit's Muse chat) — it is **not** hosted on GitHub Pages. This repo hosts the portfolio showcase and the project description; only ChatX and the Banking app run on GitHub Pages.
+
 ## 📊 GitHub Stats
 
 <p align="center">
