@@ -1,6 +1,6 @@
-# 🛠️ Handy Hire — Urban Company-style Home Services App
+# 🛠️ Handy Hire — Home Services App
 
-A full-stack platform connecting customers with daily-wage workers and home-service professionals — Urban Company (UrbanClap) style, with more advanced features. Built by **Suprit Gupta** (B.Tech CSE '26, Galgotias University, 6.9 CGPA).
+My own original home-services platform, built from my own idea: a full-stack platform connecting customers with daily-wage workers and home-service professionals, with advanced features. Built by **Suprit Gupta** (B.Tech CSE '26, Galgotias University, 6.9 CGPA).
 
 ## What it does
 
@@ -10,7 +10,7 @@ A full-stack platform connecting customers with daily-wage workers and home-serv
 - **Favourites, rebooking, and post-service ratings**; offers and **Handy Hire Plus** membership (15% off, free emergency visits, double points)
 - **Service guarantee and refund policy**
 
-## More advanced than Urban Company
+## Advanced features
 
 - **AI Match** — ranks the best professional by job, rating, price and distance
 - **Live GPS tracking** of the professional on the way, with distance and ETA
@@ -25,13 +25,13 @@ A full-stack platform connecting customers with daily-wage workers and home-serv
 
 ## Which version is the main project?
 
-**The main Handy Hire project is the functional full-stack app** — the live interactive app with bookings, live tracking, in-app chat, video consultation and the worker view, opened from Suprit's Muse chat / the portfolio. That is the real project.
+**The main Handy Hire project is the functional full-stack app** — the live interactive app with bookings, live tracking, in-app chat, video consultation and the worker view, opened from the portfolio. That is the real project.
 
-**The static version is an alternative, not the main project.** It exists so the code can be shown on GitHub/LinkedIn if someone asks whether there is code:
+**The public version on GitHub Pages is the working app:**
 
-- **Static code demo (alternative):** https://supritx.github.io/suprit-protfolio/handy-hire/ — the same features in demo form in a single file, no server needed, data saved in your browser.
+- **Live working app:** https://supritx.github.io/suprit-protfolio/handy-hire/ — the same features in a single file, no server needed, data saved in your browser.
 - **Code:** [index.html](index.html) in this folder — HTML + CSS + JavaScript in a single file. Open it in any browser and it works.
-- **Portfolio showcase (live on GitHub Pages, free):** https://supritx.github.io/suprit-protfolio/ — the Handy Hire project card is on the homepage, with the functional app first and the static code demo labelled as the alternative.
+- **Portfolio showcase (live on GitHub Pages, free):** https://supritx.github.io/suprit-protfolio/ — the Handy Hire project card is on the homepage.
 
 ## Tech
 

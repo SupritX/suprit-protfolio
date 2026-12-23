@@ -54,7 +54,7 @@ B.Tech Computer Science Engineering graduate (2022–2026) from Galgotias Univer
 
 ### 💬 ChatX — Mini AI Chatbot
 
-A full ChatGPT-like chatbot with a Muse-style interface: multi-turn conversations, writing help (essays, emails, cover letters, LinkedIn posts), coding help in Java, Python, C, JavaScript, HTML/CSS and SQL, step-by-step maths and reasoning, interview preparation, study help, translation, voice input and read-aloud answers, and a DramaBox-style **Episode Maker** that creates cinematic 2–3 minute animated video plans with dialogue, voice direction and ready-to-paste video prompts.
+A full ChatGPT-like chatbot with a clean, modern interface: multi-turn conversations, writing help (essays, emails, cover letters, LinkedIn posts), coding help in Java, Python, C, JavaScript, HTML/CSS and SQL, step-by-step maths and reasoning, interview preparation, study help, translation, voice input and read-aloud answers, and a DramaBox-style **Episode Maker** that creates cinematic 2–3 minute animated video plans with dialogue, voice direction and ready-to-paste video prompts.
 
 *AI · JavaScript · Wikipedia lookup · Voice*
 👉 Try it live: https://supritx.github.io/suprit-protfolio/chatx/
@@ -67,14 +67,14 @@ Menu-driven banking system with account management, deposits and withdrawals, tr
 👉 Code: [banking-management-system/](banking-management-system/) — run with `javac Main.java && java Main`
 👉 Try the running app: https://supritx.github.io/suprit-protfolio/banking/
 
-### 🛠️ Handy Hire — Urban Company-style Home Services App
+### 🛠️ Handy Hire — Home Services App
 
-A full-stack platform connecting customers with daily-wage workers and home-service professionals — Urban Company (UrbanClap) style, with more advanced features. 9 service categories (Salon, Cleaning, Appliance Repair, Plumbing, Electrical, Carpentry, Painting, Pest Control, Masonry) with fixed-price packages, instant price estimator, slot booking with UPI / card / cash payment, professional profiles with ratings, reviews and ID + background-checked badges, favourites, rebooking and post-service ratings, offers and Handy Hire Plus membership (15% off, free emergency visits, double points). Beyond Urban Company: AI Match ranking by job, rating, price and distance; live GPS tracking with distance/ETA; in-app chat; free video consultation; emergency same-day booking; multi-service combo cart with 10% off; loyalty points and referral rewards; and a worker app view with jobs, earnings and schedule. 18 demo professionals (clearly labelled demo; checkout is a demo — no real money moves).
+My own original home-services platform, built from my own idea: a full-stack platform connecting customers with daily-wage workers and home-service professionals. 9 service categories (Salon, Cleaning, Appliance Repair, Plumbing, Electrical, Carpentry, Painting, Pest Control, Masonry) with fixed-price packages, instant price estimator, slot booking with UPI / card / cash payment, professional profiles with ratings, reviews and ID + background-checked badges, favourites, rebooking and post-service ratings, offers and Handy Hire Plus membership (15% off, free emergency visits, double points). Advanced features: AI Match ranking by job, rating, price and distance; live GPS tracking with distance/ETA; in-app chat; free video consultation; emergency same-day booking; multi-service combo cart with 10% off; loyalty points and referral rewards; and a worker app view with jobs, earnings and schedule. 18 demo professionals (clearly labelled demo; checkout is a demo — no real money moves).
 
 *JavaScript · Full-stack · AI Match · Live tracking*
 👉 See it on the portfolio: https://supritx.github.io/suprit-protfolio/ (Handy Hire project card — functional app first)
 👉 Project details: [handy-hire/](handy-hire/)
-> **Main project vs alternative:** the main Handy Hire project is the **functional full-stack app** (live interactive app, opened from Suprit's Muse chat). The **static version is only an alternative**, provided so the code can be shown on GitHub/LinkedIn: [handy-hire/index.html](handy-hire/index.html), live as a code demo on GitHub Pages at https://supritx.github.io/suprit-protfolio/handy-hire/ — same features in demo form, data in the browser instead of a server.
+> **Main project vs alternative:** the main Handy Hire project is the **functional full-stack app** (live interactive app, opened from the portfolio). The **public version on GitHub Pages is the working app**, live at https://supritx.github.io/suprit-protfolio/handy-hire/ — same features, data in the browser instead of a server: [handy-hire/index.html](handy-hire/index.html).
 
 ## 📊 GitHub Stats
 
