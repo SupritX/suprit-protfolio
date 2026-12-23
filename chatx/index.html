@@ -406,7 +406,7 @@ aside{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter
   <aside id="sidebar" aria-label="ChatX menu">
     <div class="brand">
       <div class="mark" aria-hidden="true">X</div>
-      <div><h1>ChatX</h1><p>with Bubu, your assistant</p></div>
+      <div><h1>ChatX</h1><p>with ChatX, your assistant</p></div>
     </div>
 
     <button class="newchat" id="newChat" type="button">＋&nbsp; New chat</button>
@@ -447,7 +447,7 @@ aside{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter
 
     <div class="about">
       <strong>Built by Suprit</strong>
-      <p>B.Tech CSE, Galgotias University (2026). Bubu answers from built-in knowledge and looks up unknown topics on Wikipedia. ChatX is a single web app — no live feed, accounts, Gmail/Calendar/phone access or background jobs like a full assistant app — and Bubu says so honestly instead of guessing.</p>
+      <p>B.Tech CSE, Galgotias University (2026). ChatX answers from built-in knowledge and looks up unknown topics on Wikipedia. ChatX is a single web app — no live feed, accounts, Gmail/Calendar/phone access or background jobs like a full assistant app — and ChatX says so honestly instead of guessing.</p>
       <p><a href="mailto:01officialsuprit@gmail.com">01officialsuprit@gmail.com</a></p>
     </div>
   </aside>
@@ -456,11 +456,11 @@ aside{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter
     <div class="topbar">
       <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu">☰</button>
       <div>
-        <div class="t" id="topTitle">Bubu · ChatX</div>
+        <div class="t" id="topTitle">ChatX</div>
         <div class="s">Writing, coding, study, interview, maths, GK, translation &amp; DramaBox-style Episode Maker</div>
       </div>
       <div class="spacer"></div>
-      <button class="ghost" id="voiceChatBtn" type="button" aria-pressed="false" title="Voice chat: speak, Bubu replies aloud, then listens again">🎙 Voice chat</button>
+      <button class="ghost" id="voiceChatBtn" type="button" aria-pressed="false" title="Voice chat: speak, ChatX replies aloud, then listens again">🎙 Voice chat</button>
       <button class="ghost" id="themeBtn" type="button" aria-label="Toggle dark or light mode" title="Dark / light mode">🌙</button>
       <button class="ghost" id="exportBtn" type="button">⬇ Export chat</button>
       <button class="ghost" id="clearBtn" type="button">Clear</button>
@@ -470,7 +470,7 @@ aside{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter
       <div class="wrap" id="wrap">
         <section class="hero" id="hero">
           <div class="bigmark" aria-hidden="true">B</div>
-          <h2>Namaste, I'm <span>Bubu</span>.<br>Ask me anything.</h2>
+          <h2>Namaste, I'm <span>ChatX</span>.<br>Ask me anything.</h2>
           <p>I'm Suprit's assistant inside ChatX. I remember our conversation, so you can ask follow-ups like “explain that simply” or “give an example”. I write, code, teach, quiz you, prepare you for interviews, translate Hindi ⇄ English and build DramaBox-style episodes.</p>
           <div class="cards">
             <button class="card" type="button" data-ask="Write a cover letter for a Java developer fresher role"><span class="ic">✎</span><strong>Write anything</strong><span>Essays, emails, cover letters, LinkedIn posts, captions, stories &amp; poems</span></button>
@@ -492,18 +492,18 @@ aside{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter
         <div class="attach-bar" id="attachBar" hidden>
           <img id="attachThumb" alt="" hidden>
           <div class="attach-meta"><strong id="attachName"></strong><span id="attachInfo"></span>
-            <input id="attachDesc" type="text" placeholder="Describe the photo (optional) — Bubu answers from your description">
+            <input id="attachDesc" type="text" placeholder="Describe the photo (optional) — ChatX answers from your description">
           </div>
           <button class="mini" id="attachRemove" type="button">Remove</button>
         </div>
         <form class="inputbox" id="form">
           <button class="mic" id="attachBtn" type="button" aria-label="Attach a photo or document" title="Attach photo / document">📎</button>
           <input id="fileInput" type="file" accept="image/*,.txt,.md,.csv,.json,.html,.pdf" hidden>
-          <textarea id="input" rows="1" placeholder="Message Bubu… try “My name is…”, then ask a follow-up" aria-label="Message Bubu" autocomplete="off"></textarea>
+          <textarea id="input" rows="1" placeholder="Message ChatX… try “My name is…”, then ask a follow-up" aria-label="Message ChatX" autocomplete="off"></textarea>
           <button class="mic" id="micBtn" type="button" aria-label="Speak your message" title="Voice input (Hindi / English)">🎙</button>
           <button class="send" id="send" type="submit" aria-label="Send message" disabled>↑</button>
         </form>
-        <p class="hint">Bubu remembers this chat and looks up unknown topics on Wikipedia. No live feed — for live news, scores, prices and weather Bubu will say so instead of guessing. Chats stay in this tab; use Export/Import in Settings to keep them.</p>
+        <p class="hint">ChatX remembers this chat and looks up unknown topics on Wikipedia. No live feed — for live news, scores, prices and weather ChatX will say so instead of guessing. Chats stay in this tab; use Export/Import in Settings to keep them.</p>
       </div>
     </div>
   </main>
@@ -513,10 +513,10 @@ aside{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter
 <div class="modal" id="videoModal" hidden role="dialog" aria-modal="true" aria-label="Episode Maker">
   <div class="modal-card studio-card">
     <div class="modal-head">
-      <div><h2>🎬 Episode Maker — Make Video with Bubu</h2><p>DramaBox-style episode · dialogue scenes · narration · cliffhanger · max 3 minutes</p></div>
+      <div><h2>🎬 Episode Maker — Make Video with ChatX</h2><p>DramaBox-style episode · dialogue scenes · narration · cliffhanger · max 3 minutes</p></div>
       <button class="ghost" type="button" data-close="videoModal">✕ Close</button>
     </div>
-    <p class="ep-honest"><strong>Seedhi baat:</strong> yahan jo chalega woh <strong>animated motion preview</strong> hai — characters har scene mein <strong>act karte hain</strong>: chalte, bhaagte, mudte, ishare karte, ladte, rote, hanste aur shocked hote hain, chehre ke expressions badalte hain, camera pan / tilt / push-in / tracking karta hai, aur background mein baarish, aag, embers, hawa aur bheed chalti rehti hai. Dialogue ke saath character react karta hai — bolte waqt aage badhta hai, pause par nazar pherta hai. <strong>Asli rendered motion video file ChatX khud nahi bana sakta</strong> — woh Bubu chat mein banayega jab video limit allow karegi. Isiliye har episode ke saath full Hindi script, scene list aur har clip ke ready-to-paste prompts milte hain.</p>
+    <p class="ep-honest"><strong>Seedhi baat:</strong> yahan jo chalega woh <strong>animated motion preview</strong> hai — characters har scene mein <strong>act karte hain</strong>: chalte, bhaagte, mudte, ishare karte, ladte, rote, hanste aur shocked hote hain, chehre ke expressions badalte hain, camera pan / tilt / push-in / tracking karta hai, aur background mein baarish, aag, embers, hawa aur bheed chalti rehti hai. Dialogue ke saath character react karta hai — bolte waqt aage badhta hai, pause par nazar pherta hai. <strong>Asli rendered motion video file ChatX khud nahi bana sakta</strong> — woh ChatX mein banayega jab video limit allow karegi. Isiliye har episode ke saath full Hindi script, scene list aur har clip ke ready-to-paste prompts milte hain.</p>
     <div class="ep-controls">
       <label>Series
         <select id="vsSeries" aria-label="Series">
@@ -571,7 +571,7 @@ aside{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter
           <div class="vs-pause" id="vsPause" aria-hidden="true">• • •</div>
           <div class="vs-tbc" id="vsTbc">TO BE CONTINUED…</div>
           <div class="vs-dialogue" id="vsDialogue">
-            <span class="vs-speaker narrator" id="vsSpeaker">Bubu</span>
+            <span class="vs-speaker narrator" id="vsSpeaker">ChatX</span>
             <p class="vs-line" id="vsLine">“Har episode mein dialogue, narration, dramatic pause aur cliffhanger hoga.”</p>
             <span class="vs-emotion" id="vsEmotion"></span>
           </div>
@@ -603,11 +603,11 @@ aside{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter
             </select>
           </label>
         </div>
-        <p class="studio-note">Ye <strong>animated motion preview</strong> hai — har scene pehle second se motion mein hai: characters act karte hain, expressions badalte hain, camera move karta hai, background chalta hai. Final rendered motion video file Bubu chat mein banayega jab video limit allow karegi — neeche se script aur prompts copy karke wahan bhej do.</p>
+        <p class="studio-note">Ye <strong>animated motion preview</strong> hai — har scene pehle second se motion mein hai: characters act karte hain, expressions badalte hain, camera move karta hai, background chalta hai. Final rendered motion video file ChatX mein banayega jab video limit allow karegi — neeche se script aur prompts copy karke wahan bhej do.</p>
       </div>
       <div class="studio-editor">
-        <button class="newchat" id="vsSendBubu" type="button" style="width:100%;padding:15px;font-size:15.5px;margin-bottom:8px">🚀 Send this video pack to Bubu — copy full pack</button>
-        <p class="studio-note" style="margin:0 0 12px">ChatX poora episode <strong>cinematic quality</strong> par taiyaar karta hai — script, dialogue delivery, voice direction, animation/effects direction aur har clip ke prompts. Button dabao, pack copy ho jayega, phir use <strong>chat mein Bubu ko paste</strong> kar do — asli rendered video file Bubu wahi banayega, jab video limit allow karegi.</p>
+        <button class="newchat" id="vsSendPack" type="button" style="width:100%;padding:15px;font-size:15.5px;margin-bottom:8px">🚀 Send this video pack to ChatX — copy full pack</button>
+        <p class="studio-note" style="margin:0 0 12px">ChatX poora episode <strong>cinematic quality</strong> par taiyaar karta hai — script, dialogue delivery, voice direction, animation/effects direction aur har clip ke prompts. Button dabao, pack copy ho jayega, phir use <strong>chat mein ChatX ko paste</strong> kar do — asli rendered video file ChatX wahi banayega, jab video limit allow karegi.</p>
         <div class="editor-actions">
           <button class="ghost" id="vsExport" type="button">⬇ Download episode pack</button>
           <button class="ghost" id="vsCopyPrompts" type="button">⧉ Copy all clip prompts</button>
@@ -637,7 +637,7 @@ aside{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter
       <button class="ghost" type="button" data-close="settingsModal">✕ Close</button>
     </div>
     <div class="settings-grid">
-      <label>Assistant name<input id="setAssistant" aria-label="Assistant name" type="text" value="Bubu" maxlength="20"></label>
+      <label>Assistant name<input id="setAssistant" aria-label="Assistant name" type="text" value="ChatX" maxlength="20"></label>
       <label>Language
         <select id="setLang" aria-label="Language"><option value="en">English + Hinglish</option><option value="hi">Hindi / Hinglish first</option></select>
       </label>
@@ -659,13 +659,13 @@ aside{background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter
     </div>
     <p class="studio-note" id="voiceNote" aria-live="polite">Voice: clear English, slow and clear pronunciation. Checking the voices on this device…</p>
     <h3 class="panel-h">🧠 Memory</h3>
-    <p class="panel-p">Bubu remembers these across chats in this tab. Export your data below to keep it beyond this tab, and import it anytime.</p>
+    <p class="panel-p">ChatX remembers these across chats in this tab. Export your data below to keep it beyond this tab, and import it anytime.</p>
     <div class="settings-grid">
       <label>Your name<input id="memName" aria-label="Your name" type="text" placeholder="e.g. Suprit"></label>
       <label>Your goal<input id="memGoal" aria-label="Your goal" type="text" placeholder="e.g. Fresher developer job"></label>
     </div>
     <div class="inline-add">
-      <input id="memFact" aria-label="Add a memory fact" type="text" placeholder="Add a fact Bubu should remember…">
+      <input id="memFact" aria-label="Add a memory fact" type="text" placeholder="Add a fact ChatX should remember…">
       <button class="ghost" id="memAdd" type="button">Add</button>
     </div>
     <div id="memList"></div>
@@ -2991,7 +2991,7 @@ function buildEpisode(ctx){
 }
 function fmtTime(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2);}
 function voiceDirection(plan){
-  return '🎙 VOICE DIRECTION (Bubu quality — har awaaz alag, har line mein emotion)\n'+
+  return '🎙 VOICE DIRECTION (ChatX quality — har awaaz alag, har line mein emotion)\n'+
   '- Narrator: gehri Hindi awaaz, slow pace, har twist se pehle 1-2 second ka dramatic pause, cliffhanger par awaaz dheere-dheere bujhti hui.\n'+
   '- '+plan.hero+' (Hero): gehri, shaant lekin taakat bhari awaaz. Gusse mein garajna, emotional scene mein awaaz tootna. Dialogue ke beech saans ki awaaz rakho — real lagega.\n'+
   '- '+plan.heroine+' (Heroine): naram lekin mazboot awaaz. Whisper scenes mein bilkul dheere, emotional lines mein rona rok kar bolna.\n'+
@@ -3033,12 +3033,12 @@ function episodeShorts(plan){
   return '▶️ YOUTUBE SHORTS PACK\n\nTitle: '+plan.title+'\n\nDescription: '+plan.seriesName+' — Episode '+plan.episode+': "'+plan.epTitle+'" 🔥\n'+(plan.story||plan.topic)+'\n'+plan.hero+', '+plan.heroine+' aur '+plan.villain+' ki kahani — har episode mein naya twist aur cliffhanger! Agla episode jald aa raha hai, subscribe karke bell dabao taaki miss na ho.\n\nHashtags: '+plan.hashtags+'\n\nPinned comment: "Episode '+(plan.episode+1)+' mein kya hoga? Apna guess comment karo 👇 Sabse sahi guess ko shoutout milega!"\n\nThumbnail text: EP '+plan.episode+' — '+plan.epTitle.toUpperCase()+' 😱\nUpload time suggestion: shaam 7–9 baje (peak Shorts time)';
 }
 function episodePackText(plan){
-  return '🎬 MAKE VIDEO WITH BUBU — FULL EPISODE PACK (cinematic quality)\n'+
+  return '🎬 MAKE VIDEO WITH CHATX — FULL EPISODE PACK (cinematic quality)\n'+
   'Series: '+plan.seriesName+'\nEpisode: '+plan.episode+' — "'+plan.epTitle+'"\nLength: '+fmtTime(plan.seconds)+' ('+plan.seconds+' sec) · '+plan.scenes.length+' scenes · Vertical 9:16\n'+
   'Style: DramaBox-style Hindi fantasy episode — dialogue scenes, narration, dramatic pauses, cliffhanger ending\nMusic: '+plan.music+'\nVoice: '+plan.voice+'\n\n'+
-  'Bubu, is pack se poora cinematic episode video banao — same quality, same cinematic effects, same dialogue delivery, same voice direction, same animation style jo tum chat mein banate ho. Har clip ka prompt neeche ready hai, character consistency har clip mein same rakho.\n\n'+
+  'ChatX, is pack se poora cinematic episode video banao — same quality, same cinematic effects, same dialogue delivery, same voice direction, same animation style jo tum chat mein banate ho. Har clip ka prompt neeche ready hai, character consistency har clip mein same rakho.\n\n'+
   episodeScriptText(plan)+'\n\n'+episodeSceneList(plan)+'\n\n'+episodeDirection(plan)+'\n\n'+episodePrompts(plan)+'\n\n'+episodeShorts(plan)+
-  '\n\nNote: ChatX ne ye episode cinematic quality par taiyaar kiya hai aur app mein animated motion preview dikhaya hai — characters act karte hue, camera aur background move karte hue. Asli rendered cinematic video file Bubu chat mein banayega jab video limit allow karegi — ChatX khud video file render nahi kar sakta.';
+  '\n\nNote: ChatX ne ye episode cinematic quality par taiyaar kiya hai aur app mein animated motion preview dikhaya hai — characters act karte hue, camera aur background move karte hue. Asli rendered cinematic video file ChatX mein banayega jab video limit allow karegi — ChatX khud video file render nahi kar sakta.';
 }
 function buildVideoPlan(topic,styleKey,seconds,opts){
   opts=opts||{};
@@ -3075,7 +3075,7 @@ function buildVideoPlan(topic,styleKey,seconds,opts){
   "### 🎥 Ready-to-paste cinematic prompts (har clip)\n\n"+
   scenes.map(function(sc,i){return "**Clip "+(i+1)+" — "+sc.title+"**\n\n```text\n"+sc.prompt+"\n```";}).join('\n\n')+"\n\n"+
   "### ▶️ YouTube Shorts pack\n\n**Title:** "+title+"\n\n**Description:** "+seriesName+" — Episode "+episode+": \""+epTitle+"\". Agla episode jald aa raha hai, subscribe karo!\n\n**Hashtags:** "+hashtags+"\n\n"+
-  "> **Seedhi baat:** ChatX ne poora episode cinematic quality par taiyaar kiya hai — script, dialogue delivery, voice direction, animation/effects direction aur har clip ke prompts. App mein jo chalega woh **animated motion preview** hai — characters act karte hue, expressions badalte hue, camera aur background move karte hue, bilkul motion video jaisa. **Asli rendered video file ChatX khud nahi bana sakta** — Episode Maker mein **“🚀 Send this video pack to Bubu”** dabao, poora pack copy ho jayega, use chat mein Bubu ko paste kar do. Bubu wahi asli cinematic video banayega, jab video limit allow karegi.";
+  "> **Seedhi baat:** ChatX ne poora episode cinematic quality par taiyaar kiya hai — script, dialogue delivery, voice direction, animation/effects direction aur har clip ke prompts. App mein jo chalega woh **animated motion preview** hai — characters act karte hue, expressions badalte hue, camera aur background move karte hue, bilkul motion video jaisa. **Asli rendered video file ChatX khud nahi bana sakta** — Episode Maker mein **“🚀 Send this video pack to ChatX”** dabao, poora pack copy ho jayega, use chat mein ChatX ko paste kar do. ChatX wahi asli cinematic video banayega, jab video limit allow karegi.";
   return {video:plan,text:text};
 }
 function parseVideoRequest(raw,partial){
@@ -3107,14 +3107,14 @@ function parseVideoRequest(raw,partial){
 function videoAnswer(raw){
   var low=raw.toLowerCase();
   if(contains(low,['open the video studio','open video studio','video studio kholo','episode maker kholo','open episode maker'])){
-    return {action:'open-studio',text:"Opening the **Episode Maker — Make Video with Bubu** 🎬\n\nSeries chuno (Dragon King ya custom), episode number aur story likho, length chuno, phir **Episode banao** dabao. Full Hindi script dialogue delivery ke saath, voice direction, animation/effects direction, har clip ke prompts aur animated motion preview (characters act karte hain, camera/background move karta hai) — sab wahi milega.\n\nSeedhi baat: preview animated motion preview hai (characters act karte hain, camera/background move karta hai); asli rendered motion video file Bubu chat mein banayega jab video limit allow karegi. **“🚀 Send this video pack to Bubu”** button se poora pack ek tap mein copy ho jayega."};
+    return {action:'open-studio',text:"Opening the **Episode Maker — Make Video with ChatX** 🎬\n\nSeries chuno (Dragon King ya custom), episode number aur story likho, length chuno, phir **Episode banao** dabao. Full Hindi script dialogue delivery ke saath, voice direction, animation/effects direction, har clip ke prompts aur animated motion preview (characters act karte hain, camera/background move karta hai) — sab wahi milega.\n\nSeedhi baat: preview animated motion preview hai (characters act karte hain, camera/background move karta hai); asli rendered motion video file ChatX mein banayega jab video limit allow karegi. **“🚀 Send this video pack to ChatX”** button se poora pack ek tap mein copy ho jayega."};
   }
   var req=parseVideoRequest(raw,VIDEO&&VIDEO.partial);
   var capped=/\b(10|[4-9])\s*(?:min|minute)/.test(low);
   var hasStory=!!(req.topic||req.story);
   if(!hasStory||!req.style||!req.seconds){
     VIDEO={awaiting:true,partial:req};
-    return "Bilkul — **Make Video with Bubu** shuru karte hain! 🎬 Main poora episode cinematic quality par taiyaar karunga: full Hindi script dialogue delivery ke saath, har character ki voice direction, har scene ki animation/effects direction, aur har clip ke cinematic prompts.\n\nBas ye confirm kar do:\n\n"+
+    return "Bilkul — **Make Video with ChatX** shuru karte hain! 🎬 Main poora episode cinematic quality par taiyaar karunga: full Hindi script dialogue delivery ke saath, har character ki voice direction, har scene ki animation/effects direction, aur har clip ke cinematic prompts.\n\nBas ye confirm kar do:\n\n"+
     "1. **Series / Topic** — Dragon King (Tales of the Beast Kings), custom series apni kahani, real story, news, gym, coding ya motivation? "+(req.topic?"(Samajh gaya: **"+req.topic+"**)":"")+"\n"+
     "2. **Episode number + story** — kaunsa episode, aur isme kya hoga? "+(req.episode?"(Episode **"+req.episode+"** samajh gaya)":"(na batao toh Episode 1 bana dunga)")+"\n"+
     "3. **Length** — 60-second Short, 90 seconds, 2 minutes, ya full 3 minutes? "+(req.seconds?"(Samajh gaya: **"+fmtTime(req.seconds)+"**)":"")+"\n\n"+
@@ -3219,10 +3219,10 @@ function brain(raw){
   }
   // identity + honesty about platform limits
   if(contains(low,['who are you','your name','tum kaun','aap kaun'])&&!contains(low,['hindi','spanish','translate'])){
-    return done("Main **"+(typeof SETTINGS!=='undefined'?SETTINGS.assistant:'Bubu')+"** hoon — ChatX ke andar tumhara dost aur assistant. 🤗\n\nMain tumse baat karta hoon, is chat ki baatein yaad rakhta hoon, likhne-code-study-interview me madad karta hoon, DramaBox-style episode pack banata hoon, aur awaaz me bhi jawab de sakta hoon.\n\nEk imaandari wali baat: ChatX ek single web app hai. Main full app jaisa *feel* dunga, lekin full platform ki cheezein — real accounts, Gmail/Calendar/phone access, browser control, background jobs — mere paas nahi hain. Uske liye full app hi chahiye.\n\nBatao, aaj kya karna hai"+(CTX.name?", "+CTX.name:"")+"?");
+    return done("Main **"+(typeof SETTINGS!=='undefined'?SETTINGS.assistant:'ChatX')+"** hoon — ChatX ke andar tumhara dost aur assistant. 🤗\n\nMain tumse baat karta hoon, is chat ki baatein yaad rakhta hoon, likhne-code-study-interview me madad karta hoon, DramaBox-style episode pack banata hoon, aur awaaz me bhi jawab de sakta hoon.\n\nEk imaandari wali baat: ChatX ek single web app hai. Main full app jaisa *feel* dunga, lekin full platform ki cheezein — real accounts, Gmail/Calendar/phone access, browser control, background jobs — mere paas nahi hain. Uske liye full app hi chahiye.\n\nBatao, aaj kya karna hai"+(CTX.name?", "+CTX.name:"")+"?");
   }
   if(contains(low,['what can you do','your features','features kya','kya kar sakte','menu'])||low.trim()==='help'){
-    return done("Main **"+(typeof SETTINGS!=='undefined'?SETTINGS.assistant:'Bubu')+"** hoon, ChatX me. Ye sab kar sakta hoon:\n\n- **Baat + memory** — is chat ko yaad rakhta hoon; \"explain that simply\", \"give an example\", \"aur batao\" jaise follow-ups samajhta hoon. Naam/goal batao, Memory me save rahega (sidebar → Memory).\n- **Writing** — essay, email, cover letter, LinkedIn post, caption, story, poem, speech.\n- **Coding** — Java, Python, C, JavaScript, HTML/CSS, SQL: code likhna, explain karna, debug karna — copy button ke saath.\n- **Study** — detail/simple explanation, summary, flashcards, MCQ quiz.\n- **Interview** — mock HR + technical, ek-ek sawaal, feedback ke saath.\n- **Maths & reasoning** — step-by-step solutions, aptitude, series, logic.\n- **GK** — India, world, science, history, geography, politics, sports, tech + Wikipedia lookup.\n- **Translation** — Hindi ⇄ English.\n- **Brainstorm** — ideas for content, projects, business.\n- **Episode Maker (Make Video with Bubu)** — DramaBox-style episode: series + episode number + story do, main full Hindi script dialogue delivery, voice direction, animation/effects direction, har clip ke prompts, cliffhanger aur animated motion preview dunga — characters act karte hue, still pictures nahi. Bolo: *\"Dragon King episode 1 banao, 2 minutes\"*. Asli rendered video file Bubu chat mein banayega jab limit allow karegi — pack wahan paste karna hoga.\n- **Files** — 📎 se document/photo attach karo; summary aur sawaal-jawab.\n- **Tasks & notes** — \"remind me to…\", \"note: …\".\n- **Voice** — mic se bolo, 🔊 se suno.\n\n**Jo nahi kar sakta, imaandari se:** live news/scores/prices (live feed nahi hai), phone control/app kholna, Gmail/Calendar access, background jobs. Ye sab full app/platform ka kaam hai.\n\nShuru karein?");
+    return done("Main **"+(typeof SETTINGS!=='undefined'?SETTINGS.assistant:'ChatX')+"** hoon, ChatX me. Ye sab kar sakta hoon:\n\n- **Baat + memory** — is chat ko yaad rakhta hoon; \"explain that simply\", \"give an example\", \"aur batao\" jaise follow-ups samajhta hoon. Naam/goal batao, Memory me save rahega (sidebar → Memory).\n- **Writing** — essay, email, cover letter, LinkedIn post, caption, story, poem, speech.\n- **Coding** — Java, Python, C, JavaScript, HTML/CSS, SQL: code likhna, explain karna, debug karna — copy button ke saath.\n- **Study** — detail/simple explanation, summary, flashcards, MCQ quiz.\n- **Interview** — mock HR + technical, ek-ek sawaal, feedback ke saath.\n- **Maths & reasoning** — step-by-step solutions, aptitude, series, logic.\n- **GK** — India, world, science, history, geography, politics, sports, tech + Wikipedia lookup.\n- **Translation** — Hindi ⇄ English.\n- **Brainstorm** — ideas for content, projects, business.\n- **Episode Maker (Make Video with ChatX)** — DramaBox-style episode: series + episode number + story do, main full Hindi script dialogue delivery, voice direction, animation/effects direction, har clip ke prompts, cliffhanger aur animated motion preview dunga — characters act karte hue, still pictures nahi. Bolo: *\"Dragon King episode 1 banao, 2 minutes\"*. Asli rendered video file ChatX mein banayega jab limit allow karegi — pack wahan paste karna hoga.\n- **Files** — 📎 se document/photo attach karo; summary aur sawaal-jawab.\n- **Tasks & notes** — \"remind me to…\", \"note: …\".\n- **Voice** — mic se bolo, 🔊 se suno.\n\n**Jo nahi kar sakta, imaandari se:** live news/scores/prices (live feed nahi hai), phone control/app kholna, Gmail/Calendar access, background jobs. Ye sab full app/platform ka kaam hai.\n\nShuru karein?");
   }
   // memory recall + introductions
   if(contains(low,['what is my name','mera naam kya','my name?','do you remember my name'])){
@@ -3245,7 +3245,7 @@ function brain(raw){
     return done("### Hamari chat ka summary\n\nTumne ab tak ye poocha:\n\n"+asked.slice(-12).map(function(t,i){return (i+1)+". "+t;}).join('\n')+(CTX.topic?"\n\n**Current topic:** "+CTX.topic:"")+"\n\nKisi purani baat par wapas jaana hai? Bas bolo **\"tell me more about that\"** ya topic ka naam lo.");
   }
   if(/^(hi|hello|hey|namaste|hola)[\s!.]*$/i.test(raw.trim())||/^(my name is|mera naam)/i.test(raw.trim())){
-    return done("Namaste"+(CTX.name?", **"+CTX.name+"**":"")+"! Main **"+(typeof SETTINGS!=='undefined'?SETTINGS.assistant:'Bubu')+"** hoon, tumhara ChatX dost. 🤗\n\nAaj kya karein — kuch likhna hai, code chahiye, padhai, interview practice, ya ek DramaBox-style episode banayein?\n\nBas bolo, main yaad rakhunga aur step by step saath dunga.");
+    return done("Namaste"+(CTX.name?", **"+CTX.name+"**":"")+"! Main **"+(typeof SETTINGS!=='undefined'?SETTINGS.assistant:'ChatX')+"** hoon, tumhara ChatX dost. 🤗\n\nAaj kya karein — kuch likhna hai, code chahiye, padhai, interview practice, ya ek DramaBox-style episode banayein?\n\nBas bolo, main yaad rakhunga aur step by step saath dunga.");
   }
   // settings / panels via chat
   if(contains(low,['dark mode','dark theme']))return {action:'theme-dark',text:"Dark mode on kar diya. 🌙 Settings me kabhi bhi badal sakte ho."};
@@ -3256,7 +3256,7 @@ function brain(raw){
   if(contains(low,['export chat','download chat','chat download']))return {action:'export-chat',text:"Chat download ho rahi hai — poori conversation ek text file me milegi."};
   var live=liveAnswer(raw,q);if(live)return done(live);
   // video
-  if(contains(low,['make a video','create a video','video banao','video bana','make video','create video','reel banao','shorts banao','video studio','animated video','episode banao','make an episode','create episode','episode maker','make video with bubu','video pack','dragon king episode'])){
+  if(contains(low,['make a video','create a video','video banao','video bana','make video','create video','reel banao','shorts banao','video studio','animated video','episode banao','make an episode','create episode','episode maker','make video with chatx','video pack','dragon king episode'])){
     var vr=videoAnswer(raw);
     if(typeof vr==='string')return done(vr,'video');
     CTX.lastA=vr.text;return vr;
@@ -3285,7 +3285,7 @@ function brain(raw){
 }
 
 /* ================= UI wiring ================= */
-var SETTINGS={assistant:'Bubu',lang:'en',theme:'system',voiceReply:false,voiceChat:false,voiceLang:'en-IN',speakLang:'en'};
+var SETTINGS={assistant:'ChatX',lang:'en',theme:'system',voiceReply:false,voiceChat:false,voiceLang:'en-IN',speakLang:'en'};
 var currentChatId='chat-'+Date.now(), currentTitle='New chat';
 function $(id){return document.getElementById(id);}
 function autoGrow(){
@@ -3471,7 +3471,7 @@ $('themeBtn').addEventListener('click',function(){
 });
 $('setTheme').addEventListener('change',function(){applyTheme(this.value);});
 $('setAssistant').addEventListener('input',function(){
-  SETTINGS.assistant=this.value.trim()||'Bubu';
+  SETTINGS.assistant=this.value.trim()||'ChatX';
   $('topTitle').textContent=SETTINGS.assistant+' · ChatX';
 });
 $('setLang').addEventListener('change',function(){SETTINGS.lang=this.value;CTX.lang=this.value;});
@@ -3488,8 +3488,8 @@ $('testVoiceBtn').addEventListener('click',function(){
   if(!('speechSynthesis' in window)){updateVoiceNote();return;}
   window.speechSynthesis.cancel();
   var sample=speakLangPref()==='hi'
-    ?'नमस्ते सुप्रित। मैं बुबू हूँ। मैं हिंदी में साफ़, धीरे और स्पष्ट बोल रहा हूँ।'
-    :'Hello Suprit. This is Bubu, speaking in clear English. Slowly, and with clear pronunciation.';
+    ?'नमस्ते सुप्रित। मैं ChatX हूँ। मैं हिंदी में साफ़, धीरे और स्पष्ट बोल रहा हूँ।'
+    :'Hello Suprit. This is ChatX, speaking in clear English. Slowly, and with clear pronunciation.';
   var u=new SpeechSynthesisUtterance(sample);
   applyClearVoice(u);
   window.speechSynthesis.speak(u);
@@ -3503,7 +3503,7 @@ function syncMemoryUI(){
 }
 function renderMemory(){
   var box=$('memList');box.innerHTML='';
-  if(!CTX.facts.length){box.innerHTML='<p class="no-session">No saved facts yet. Tell Bubu “remember that…” in chat, or add one above.</p>';return;}
+  if(!CTX.facts.length){box.innerHTML='<p class="no-session">No saved facts yet. Tell ChatX “remember that…” in chat, or add one above.</p>';return;}
   CTX.facts.forEach(function(f,i){
     var row=document.createElement('div');row.className='list-row';
     row.innerHTML='<span class="grow">'+esc(f)+'</span>';
@@ -3768,11 +3768,11 @@ function openStudio(plan){
   }
 }
 function showScenePlaceholder(){
-  $('vsEpBadge').textContent='Episode Maker · Bubu';
+  $('vsEpBadge').textContent='Episode Maker · ChatX';
   $('vsHeadline').textContent='Apna episode banao';
   $('vsNarration').textContent='Series, episode number aur story chuno — phir “Episode banao” dabao.';
   $('vsLowerText').textContent='DramaBox-style preview yahan chalega';
-  $('vsSpeaker').textContent='Bubu';$('vsSpeaker').className='vs-speaker narrator';
+  $('vsSpeaker').textContent='ChatX';$('vsSpeaker').className='vs-speaker narrator';
   $('vsLine').textContent='“Har scene mein characters act karenge — chalna, ladna, rona, hansna, shock — camera aur background bhi move karega.”';
   $('vsEmotion').textContent='';$('vsCount').textContent='';
   $('vsSegments').innerHTML='';$('vsProgress').style.width='0';
@@ -5179,9 +5179,9 @@ function copyText(text,btn,doneLabel){
     ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();done();
   }
 }
-$('vsSendBubu').addEventListener('click',function(){
+$('vsSendPack').addEventListener('click',function(){
   if(!VS.plan){$('vsStory').focus();return;}
-  copyText(episodePackText(VS.plan),this,'✅ Pack copy ho gaya — ab Bubu ko chat mein paste karo!');
+  copyText(episodePackText(VS.plan),this,'✅ Pack copy ho gaya — ab ChatX ko chat mein paste karo!');
 });
 $('vsCopyDeliver').addEventListener('click',function(){
   if(!VS.plan)return;
@@ -5198,7 +5198,7 @@ $('vsCopyPrompts').addEventListener('click',function(){
 $('vsSendChat').addEventListener('click',function(){
   if(!VS.plan)return;
   closeModal('videoModal');
-  addMsg('bot','### 🎬 Episode pack taiyaar hai — '+VS.plan.seriesName+' · Episode '+VS.plan.episode+'\n\n**"'+VS.plan.epTitle+'"** · '+VS.plan.scenes.length+' scenes · cliffhanger ending\n\nPoora pack (script + dialogue delivery + voice direction + animation/effects direction + har clip ke prompts + Shorts pack) Episode Maker ke **“🚀 Send this video pack to Bubu”** button se ek tap mein copy hota hai — use chat mein Bubu ko paste karo, asli rendered cinematic video wahi banega jab video limit allow karegi. ChatX khud video file render nahi kar sakta; yahan animated motion preview chalta hai — characters act karte hain, camera aur background move karta hai.',true);
+  addMsg('bot','### 🎬 Episode pack taiyaar hai — '+VS.plan.seriesName+' · Episode '+VS.plan.episode+'\n\n**"'+VS.plan.epTitle+'"** · '+VS.plan.scenes.length+' scenes · cliffhanger ending\n\nPoora pack (script + dialogue delivery + voice direction + animation/effects direction + har clip ke prompts + Shorts pack) Episode Maker ke **“🚀 Send this video pack to ChatX”** button se ek tap mein copy hota hai — use chat mein ChatX ko paste karo, asli rendered cinematic video wahi banega jab video limit allow karegi. ChatX khud video file render nahi kar sakta; yahan animated motion preview chalta hai — characters act karte hain, camera aur background move karta hai.',true);
 });
 
 /* ---------- Sidebar & init ---------- */
