@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handy Hire — Home Services, Urban Company Style | Suprit Gupta</title>
+<meta name="description" content="Handy Hire by Suprit Gupta — Urban Company-style home services: Salon, Cleaning, Appliance Repair, Plumbing, Electrical, Carpentry, Painting, Pest Control, Masonry. AI Match, live tracking, combo cart. Static demo — no real money moves.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0f172a;--mut:#64748b;--brand:#6d28d9;--brand2:#7c3aed;--gold:#f59e0b;--green:#059669;--bg:#f6f5fb;--card:#fff;--line:#e5e7eb}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+a{color:inherit}
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.nav{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.5px}.logo b{color:var(--brand)}
+.logo small{display:block;font-size:11px;color:var(--mut);font-weight:600;letter-spacing:.4px}
+.search{flex:1;min-width:200px;display:flex;background:#f1f5f9;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.search input{flex:1;border:0;background:transparent;padding:10px 14px;font-size:15px;outline:none}
+.search button{border:0;background:var(--brand);color:#fff;padding:0 18px;font-weight:700;cursor:pointer}
+.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cartbtn{position:relative;background:var(--brand);color:#fff;border:0;border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer}
+.cartbtn span{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#111;border-radius:999px;font-size:11px;padding:2px 7px;font-weight:900}
+.hero{background:linear-gradient(135deg,#4c1d95,#7c3aed 55%,#db2777);color:#fff;border-radius:24px;margin:18px 0;padding:34px 28px;position:relative;overflow:hidden}
+.hero:after{content:"✦";position:absolute;right:22px;top:8px;font-size:120px;opacity:.15}
+.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.05;letter-spacing:-1px;max-width:640px}
+.hero p{opacity:.92;margin:12px 0 18px;max-width:620px}
+.hero .cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:12px 20px;font-weight:800;cursor:pointer;font-size:15px}
+.btn.w{background:#fff;color:#4c1d95}.btn.g{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5)}
+.btn.p{background:var(--brand);color:#fff}.btn.o{background:#fff;border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700}
+section{margin:26px 0}
+h2{font-size:22px;letter-spacing:-.4px;margin-bottom:4px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 14px;cursor:pointer;text-align:left;transition:.2s}
+.cat:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(15,23,42,.12);border-color:var(--brand)}
+.cat .ic{font-size:30px}.cat b{display:block;margin-top:8px;font-size:15px}.cat span{color:var(--mut);font-size:12px}
+.cat.on{outline:3px solid var(--brand);background:#f5f3ff}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h3{font-size:16px}.card .meta{color:var(--mut);font-size:13px;margin:4px 0 8px}
+.price{font-weight:900;font-size:18px}.strike{color:var(--mut);text-decoration:line-through;font-weight:400;font-size:13px;margin-left:6px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.tag{background:#ecfdf5;color:#065f46;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800}
+.tag.v{background:#ede9fe;color:#5b21b6}.tag.gold{background:#fffbeb;color:#92400e}
+.stars{color:#f59e0b;font-weight:800}
+.avatar{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;color:#fff;background:linear-gradient(135deg,#6d28d9,#db2777);flex:none}
+.pro{display:flex;gap:12px;align-items:flex-start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font-size:15px;background:#fff}
+label{font-size:13px;font-weight:700;color:var(--mut);display:block;margin:12px 0 5px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.drawer{position:fixed;right:0;top:0;height:100%;width:min(420px,94vw);background:#fff;box-shadow:-16px 0 40px rgba(0,0,0,.2);z-index:80;padding:20px;overflow:auto;transform:translateX(105%);transition:.25s}
+.drawer.open{transform:none}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center;z-index:90}
+.modal.open{display:flex}
+.sheet{background:#fff;width:min(560px,100%);max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px}
+.chatbox{height:260px;overflow:auto;border:1px solid var(--line);border-radius:14px;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:85%;padding:9px 12px;border-radius:14px;font-size:14px}
+.msg.me{align-self:flex-end;background:var(--brand);color:#fff}
+.msg.them{align-self:flex-start;background:#fff;border:1px solid var(--line)}
+.bar{height:10px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#6d28d9,#db2777);transition:width .6s}
+.kv{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.note{background:#fffbeb;border:1px solid #fde68a;border-radius:14px;padding:12px 14px;font-size:13px;margin:14px 0}
+footer{color:var(--mut);font-size:13px;padding:26px 0 40px;text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-weight:700;z-index:120;display:none;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+@media(max-width:640px){.hero{padding:24px 18px}.search{order:3;flex-basis:100%}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <div class="logo">Handy<b>Hire</b><small>by Suprit Gupta • Urban Company-style</small></div>
+  <div class="search"><input id="q" placeholder="Search services — e.g. AC, cleaning, salon…" oninput="renderServices()"><button onclick="renderServices()">Search</button></div>
+  <button class="pill" id="plusBtn" onclick="joinPlus()">⭐ Handy Hire Plus</button>
+  <button class="pill" onclick="showView('worker')">👷 Worker view</button>
+  <button class="cartbtn" onclick="toggleCart(true)">🛒 Cart <span id="cartCount">0</span></button>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Home services, done right — at your doorstep.</h1>
+    <p>Salon, cleaning, repairs &amp; more. Verified professionals, fixed prices, AI Match, live tracking and a service guarantee. Built by <b>Suprit Gupta</b>.</p>
+    <div class="cta"><button class="btn w" onclick="document.getElementById('cats').scrollIntoView({behavior:'smooth'})">Book a service →</button><button class="btn g" onclick="aiMatch()">✨ AI Match — find my best pro</button></div>
+    <div class="badges"><span class="badge">✓ Background-checked pros</span><span class="badge">✓ Fixed prices</span><span class="badge">✓ Service guarantee</span><span class="badge">⭐ <span id="pts">0</span> loyalty points</span></div>
+  </div>
+
+  <div class="note">⚠️ <b>Demo app — static version.</b> No real money moves, no real professional is dispatched. Bookings, chat and tracking are simulated in your browser (saved in localStorage). Checkout is a labelled demo.</div>
+
+  <section id="cats"><h2>What do you need help with?</h2><p class="sub">9 service categories • fixed-price packages • instant estimate</p><div class="grid" id="catGrid"></div></section>
+
+  <section><h2 id="svcTitle">Popular services</h2><p class="sub" id="svcSub">Tap a category above, or search. Add services to your combo cart — 10% off on 2+ services.</p><div class="cards" id="svcGrid"></div></section>
+
+  <section><div class="panel">
+    <h2>✨ AI Match</h2><p class="sub">Tell us the job — we rank the best professional by rating, price and distance.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div><label>What do you need?</label><input id="aiJob" placeholder="e.g. AC not cooling, deep clean 2BHK"></div>
+      <div><label>Max budget (₹)</label><input id="aiBudget" type="number" value="1500"></div>
+    </div>
+    <div class="row"><button class="btn p" onclick="aiMatch()">Find my best pro</button><button class="btn o" onclick="estimate()">💰 Instant price estimate</button></div>
+    <div id="aiOut" style="margin-top:14px"></div>
+    <div id="estOut" style="margin-top:8px"></div>
+  </div></section>
+
+  <section><h2>Top-rated professionals</h2><p class="sub">18 demo professionals • ID + background-checked • ratings from real-style reviews</p><div class="cards" id="proGrid"></div></section>
+
+  <section><div class="panel">
+    <h2>📅 Book a slot</h2><p class="sub">Emergency same-day booking available. Pick a service, date and time — then track it live.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+      <div><label>Service</label><select id="bkSvc"></select></div>
+      <div><label>Date</label><input id="bkDate" type="date"></div>
+      <div><label>Time slot</label><select id="bkSlot"><option>09:00 AM</option><option>11:00 AM</option><option>01:00 PM</option><option>03:00 PM</option><option>05:00 PM</option><option>07:00 PM</option></select></div>
+    </div>
+    <div class="row"><button class="btn p" onclick="bookSlot(false)">Book this slot</button><button class="btn o" onclick="bookSlot(true)">🚨 Emergency — today, ASAP</button><button class="btn o" onclick="showView('bookings')">My bookings</button></div>
+    <div id="bookOut" style="margin-top:12px"></div>
+  </div></section>
+
+  <section id="viewBookings" style="display:none"><div class="panel"><h2>My bookings</h2><p class="sub">Saved in this browser (localStorage). Rebook or rate a completed service.</p><div id="bookingList"></div></div></section>
+
+  <section id="viewWorker" style="display:none"><div class="panel"><h2>👷 Worker view</h2><p class="sub">Jobs, earnings and schedule for a professional.</p><div id="workerOut"></div></div></section>
+
+  <section><div class="panel"><h2>⭐ Handy Hire Plus</h2><p class="sub">15% off, free emergency visits, double loyalty points, priority slots.</p><div class="row"><button class="btn p" onclick="joinPlus()">Join Plus — ₹199/month (demo)</button><span id="plusState" style="font-weight:700"></span></div></div></section>
+</main>
+
+<footer>Handy Hire — static demo by <b>Suprit Gupta</b> (B.Tech CSE '26, Galgotias University) • GitHub: SupritX/suprit-protfolio • Free hosting on GitHub Pages • No real money moves.</footer>
+
+<div class="drawer" id="cartDrawer">
+  <div style="display:flex;justify-content:space-between;align-items:center"><h2>Your cart</h2><button class="pill" onclick="toggleCart(false)">✕ Close</button></div>
+  <div id="cartItems" style="margin-top:12px"></div>
+  <div id="cartTotal" style="margin-top:12px"></div>
+  <div class="row"><button class="btn p" onclick="checkout()">Checkout (demo)</button><button class="btn o" onclick="clearCart()">Clear</button></div>
+  <p class="sub" style="margin-top:10px">Payment: UPI / Card / Cash — demo only, nothing is charged.</p>
+</div>
+
+<div class="modal" id="trackModal"><div class="sheet">
+  <div style="display:flex;justify-content:space-between"><h2>📍 Live tracking</h2><button class="pill" onclick="closeModal('trackModal')">✕</button></div>
+  <p class="sub" id="trackWho"></p>
+  <div class="bar"><i id="trackBar" style="width:12%"></i></div>
+  <div class="kv"><span>Distance</span><b id="trackDist">2.4 km</b></div>
+  <div class="kv"><span>ETA</span><b id="trackEta">18 min</b></div>
+  <div class="kv"><span>Status</span><b id="trackStatus">Professional is on the way</b></div>
+  <div class="row"><button class="btn p" onclick="advanceTrack()">Simulate progress →</button><button class="btn o" onclick="openChat()">💬 Chat with pro</button></div>
+</div></div>
+
+<div class="modal" id="chatModal"><div class="sheet">
+  <div style="display:flex;justify-content:space-between"><h2>💬 Chat with your pro</h2><button class="pill" onclick="closeModal('chatModal')">✕</button></div>
+  <p class="sub">Demo chat — messages are simulated in your browser. Video consultation is free before the job (demo).</p>
+  <div class="chatbox" id="chatBox"></div>
+  <div class="row"><input id="chatIn" placeholder="Type a message…" onkeydown="if(event.key==='Enter')sendChat()"><button class="btn p" onclick="sendChat()">Send</button></div>
+  <div class="row"><button class="btn o" onclick="toast('📹 Video consultation requested (demo) — your pro will join shortly.')">📹 Free video consultation</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const CATS=[
+ {id:"salon",ic:"💇",name:"Salon",tag:"Hair, grooming & beauty at home"},
+ {id:"cleaning",ic:"🧹",name:"Cleaning",tag:"Deep clean, kitchen & bathroom"},
+ {id:"appliance",ic:"❄️",name:"Appliance Repair",tag:"AC, fridge, washing machine"},
+ {id:"plumbing",ic:"🔧",name:"Plumbing",tag:"Leaks, taps, fittings"},
+ {id:"electrical",ic:"💡",name:"Electrical",tag:"Wiring, switches, fans"},
+ {id:"carpentry",ic:"🪵",name:"Carpentry",tag:"Furniture, doors, fittings"},
+ {id:"painting",ic:"🎨",name:"Painting",tag:"Walls, texture & waterproofing"},
+ {id:"pest",ic:"🐜",name:"Pest Control",tag:"Cockroach, termite & mosquito"},
+ {id:"masonry",ic:"🧱",name:"Masonry",tag:"Tiling, plaster & construction"}];
+const SERVICES=[
+ {id:1,cat:"salon",name:"Men's Haircut + Beard",price:299,old:399,unit:"per person"},
+ {id:2,cat:"salon",name:"Women's Hair Spa + Cut",price:799,old:999,unit:"per person"},
+ {id:3,cat:"salon",name:"Bridal Makeup (at home)",price:2499,old:3299,unit:"per session"},
+ {id:4,cat:"cleaning",name:"Full Home Deep Clean (2BHK)",price:3499,old:4499,unit:"per home"},
+ {id:5,cat:"cleaning",name:"Kitchen Deep Clean",price:1299,old:1699,unit:"per kitchen"},
+ {id:6,cat:"cleaning",name:"Bathroom Deep Clean",price:499,old:699,unit:"per bathroom"},
+ {id:7,cat:"appliance",name:"AC Service + Gas Check",price:599,old:799,unit:"per AC"},
+ {id:8,cat:"appliance",name:"AC Repair (not cooling)",price:899,old:1199,unit:"per visit"},
+ {id:9,cat:"appliance",name:"Washing Machine Repair",price:499,old:699,unit:"per visit"},
+ {id:10,cat:"plumbing",name:"Tap / Fitting Fix",price:249,old:349,unit:"per visit"},
+ {id:11,cat:"plumbing",name:"Leak Detection & Repair",price:499,old:699,unit:"per visit"},
+ {id:12,cat:"electrical",name:"Switch / Socket Repair",price:199,old:299,unit:"per visit"},
+ {id:13,cat:"electrical",name:"Ceiling Fan Installation",price:299,old:399,unit:"per fan"},
+ {id:14,cat:"electrical",name:"Full Home Wiring Check",price:999,old:1399,unit:"per home"},
+ {id:15,cat:"carpentry",name:"Furniture Repair",price:399,old:549,unit:"per item"},
+ {id:16,cat:"carpentry",name:"Door Lock / Hinge Fix",price:299,old:399,unit:"per door"},
+ {id:17,cat:"painting",name:"1BHK Wall Painting",price:4999,old:6499,unit:"per home"},
+ {id:18,cat:"painting",name:"Waterproofing (bathroom)",price:1499,old:1999,unit:"per bathroom"},
+ {id:19,cat:"pest",name:"Cockroach Control (2BHK)",price:899,old:1199,unit:"per home"},
+ {id:20,cat:"pest",name:"Termite Treatment",price:2999,old:3999,unit:"per home"},
+ {id:21,cat:"masonry",name:"Wall Tiling (per sq ft)",price:89,old:120,unit:"per sq ft"},
+ {id:22,cat:"masonry",name:"Plaster & Crack Repair",price:999,old:1399,unit:"per room"}];
+const PROS=[
+ {n:"Rohit Singh",cat:"appliance",skill:"AC Expert",r:4.9,rev:312,price:599,dist:1.2,exp:6},
+ {n:"Amit Kumar",cat:"plumbing",skill:"Master Plumber",r:4.8,rev:428,price:249,dist:0.8,exp:8},
+ {n:"Priya Sharma",cat:"salon",skill:"Hair & Beauty",r:4.9,rev:521,price:799,dist:1.5,exp:5},
+ {n:"Vikram Yadav",cat:"electrical",skill:"Electrician",r:4.7,rev:289,price:199,dist:2.1,exp:7},
+ {n:"Neha Verma",cat:"cleaning",skill:"Deep Clean Lead",r:4.8,rev:634,price:1299,dist:1.0,exp:4},
+ {n:"Sanjay Gupta",cat:"carpentry",skill:"Carpenter",r:4.6,rev:198,price:399,dist:3.2,exp:9},
+ {n:"Kavita Singh",cat:"salon",skill:"Makeup Artist",r:4.9,rev:276,price:2499,dist:2.4,exp:6},
+ {n:"Arjun Mehta",cat:"painting",skill:"Painter",r:4.7,rev:341,price:4999,dist:2.8,exp:8},
+ {n:"Rahul Verma",cat:"pest",skill:"Pest Control",r:4.6,rev:167,price:899,dist:1.9,exp:5},
+ {n:"Sunita Devi",cat:"cleaning",skill:"Home Cleaning",r:4.8,rev:402,price:499,dist:0.9,exp:6},
+ {n:"Mohit Jain",cat:"masonry",skill:"Mason",r:4.5,rev:143,price:999,dist:4.1,exp:10},
+ {n:"Anita Kumari",cat:"salon",skill:"Hair Spa Specialist",r:4.8,rev:233,price:799,dist:1.7,exp:4},
+ {n:"Deepak Singh",cat:"appliance",skill:"Fridge & WM Expert",r:4.7,rev:256,price:499,dist:2.2,exp:7},
+ {n:"Pooja Agarwal",cat:"cleaning",skill:"Kitchen Specialist",r:4.9,rev:389,price:1299,dist:1.3,exp:5},
+ {n:"Rajesh Kumar",cat:"electrical",skill:"Wiring Expert",r:4.6,rev:211,price:999,dist:3.0,exp:11},
+ {n:"Simran Kaur",cat:"painting",skill:"Texture Painter",r:4.8,rev:178,price:4999,dist:2.6,exp:6},
+ {n:"Nitin Sharma",cat:"plumbing",skill:"Leak Specialist",r:4.7,rev:294,price:499,dist:1.6,exp:6},
+ {n:"Meera Joshi",cat:"pest",skill:"Termite Specialist",r:4.8,rev:129,price:2999,dist:3.5,exp:7}];
+let cat="all", cart=JSON.parse(localStorage.getItem("hh_cart")||"[]"),
+    bookings=JSON.parse(localStorage.getItem("hh_bookings")||"[]"),
+    favs=JSON.parse(localStorage.getItem("hh_favs")||"[]"),
+    points=parseInt(localStorage.getItem("hh_points")||"0",10),
+    plus=localStorage.getItem("hh_plus")==="1", trackPct=12;
+const $=id=>document.getElementById(id);
+const inr=n=>"₹"+n.toLocaleString("en-IN");
+function save(){localStorage.setItem("hh_cart",JSON.stringify(cart));localStorage.setItem("hh_bookings",JSON.stringify(bookings));localStorage.setItem("hh_favs",JSON.stringify(favs));localStorage.setItem("hh_points",String(points));localStorage.setItem("hh_plus",plus?"1":"0");}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",3200);}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function renderCats(){$("catGrid").innerHTML=CATS.map(c=>`<button class="cat ${cat===c.id?"on":""}" onclick="setCat('${c.id}')"><div class="ic">${c.ic}</div><b>${c.name}</b><span>${esc(c.tag)}</span></button>`).join("");}
+function setCat(id){cat=id;renderCats();renderServices();}
+function renderServices(){
+  const q=($("q").value||"").toLowerCase();
+  let list=SERVICES.filter(s=>(cat==="all"||s.cat===cat)&&(!q||s.name.toLowerCase().includes(q)||s.cat.includes(q)));
+  $("svcTitle").textContent=cat==="all"?"Popular services":CATS.find(c=>c.id===cat).name+" services";
+  $("svcGrid").innerHTML=list.length?list.map(s=>`<div class="card"><h3>${esc(s.name)}</h3><div class="meta">${esc(CATS.find(c=>c.id===s.cat).name)} • ${esc(s.unit)}</div><div><span class="price">${inr(s.price)}</span><span class="strike">${inr(s.old)}</span> <span class="tag">Save ${inr(s.old-s.price)}</span></div><div class="row"><button class="btn p" onclick="addToCart(${s.id})">+ Add to cart</button><button class="btn o" onclick="quickBook(${s.id})">Book now</button></div></div>`).join(""):"<p>No services match your search. Try “AC” or “cleaning”.</p>";
+}
+function renderPros(){
+  $("proGrid").innerHTML=PROS.map((p,i)=>{const f=favs.includes(i);return `<div class="card"><div class="pro"><div class="avatar">${esc(p.n[0])}</div><div><h3>${esc(p.n)} ${f?"❤️":""}</h3><div class="meta">${esc(p.skill)} • ${p.exp} yrs exp • ${p.dist} km away</div><div><span class="stars">★ ${p.r}</span> <span class="meta">(${p.rev} reviews)</span> <span class="tag v">✓ ID verified</span> <span class="tag">✓ Background-checked</span></div></div></div><div class="row"><span class="price">from ${inr(p.price)}</span><button class="btn p" onclick="bookPro(${i})">Book</button><button class="btn o" onclick="toggleFav(${i})">${f?"♥ Saved":"♡ Favourite"}</button><button class="btn o" onclick="openChat()">💬 Chat</button></div></div>`;}).join("");
+}
+function renderCart(){
+  $("cartCount").textContent=cart.length;
+  $("pts").textContent=points;
+  if(!cart.length){$("cartItems").innerHTML="<p class='sub'>Your cart is empty. Add a service above.</p>";$("cartTotal").innerHTML="";return;}
+  const sub=cart.reduce((a,s)=>a+s.price,0);
+  const combo=cart.length>=2?Math.round(sub*0.10):0;
+  const plusDisc=plus?Math.round((sub-combo)*0.15):0;
+  const total=sub-combo-plusDisc;
+  $("cartItems").innerHTML=cart.map((s,i)=>`<div class="kv"><span>${esc(s.name)}</span><b>${inr(s.price)} <button class="pill" onclick="removeFromCart(${i})">✕</button></b></div>`).join("");
+  $("cartTotal").innerHTML=`<div class="kv"><span>Subtotal</span><b>${inr(sub)}</b></div>${combo?`<div class="kv"><span>Combo discount (10% — 2+ services)</span><b>− ${inr(combo)}</b></div>`:""}${plusDisc?`<div class="kv"><span>Plus discount (15%)</span><b>− ${inr(plusDisc)}</b></div>`:""}<div class="kv"><span><b>Total</b></span><b>${inr(total)}</b></div><p class="sub">You earn ${Math.round(total/10)} loyalty points on this order.</p>`;
+}
+function addToCart(id){const s=SERVICES.find(x=>x.id===id);cart.push(s);save();renderCart();toast("Added to cart: "+s.name);}
+function removeFromCart(i){cart.splice(i,1);save();renderCart();}
+function clearCart(){cart=[];save();renderCart();}
+function toggleCart(open){$("cartDrawer").classList.toggle("open",open);}
+function quickBook(id){addToCart(id);toggleCart(true);}
+function checkout(){
+  if(!cart.length){toast("Cart is empty.");return;}
+  const total=cart.reduce((a,s)=>a+s.price,0);
+  const finalTotal=Math.round(total*(cart.length>=2?0.9:1)*(plus?0.85:1));
+  bookings.push({svc:cart.map(s=>s.name).join(" + "),date:new Date().toISOString().slice(0,10),slot:"11:00 AM",total:finalTotal,status:"Confirmed"});
+  points+=Math.round(finalTotal/10); cart=[]; save(); renderCart(); renderBookings(); toggleCart(false);
+  toast("✅ Booking confirmed (demo) — "+inr(finalTotal)+". No real money was charged.");
+}
+function bookPro(i){const p=PROS[i];bookings.push({svc:p.skill+" — "+p.n,date:new Date().toISOString().slice(0,10),slot:"11:00 AM",total:p.price,status:"Confirmed"});points+=Math.round(p.price/10);save();renderBookings();showView("bookings");toast("✅ Booked "+p.n+" (demo). Track it live from My bookings.");}
+function bookSlot(emergency){
+  const svc=$("bkSvc").value, date=$("bkDate").value||new Date().toISOString().slice(0,10), slot=$("bkSlot").value;
+  const s=SERVICES.find(x=>x.name===svc)||SERVICES[0];
+  bookings.push({svc:s.name,date,slot,total:s.price,status:emergency?"Emergency — ASAP":"Confirmed"});
+  points+=Math.round(s.price/10); save(); renderBookings();
+  $("bookOut").innerHTML=`<div class="note">✅ <b>Booked (demo):</b> ${esc(s.name)} — ${esc(date)} at ${esc(slot)}${emergency?" — <b>emergency, pro dispatched ASAP</b>":""}. <button class="btn p" onclick="openTrack('${esc(s.name)}')">📍 Track live</button></div>`;
+  showView("bookings");
+}
+function renderBookings(){
+  $("bookingList").innerHTML=bookings.length?bookings.map((b,i)=>`<div class="kv"><span><b>${esc(b.svc)}</b><br><span class="meta">${esc(b.date)} • ${esc(b.slot)} • ${esc(b.status)}</span></span><span><b>${inr(b.total)}</b><br><button class="pill" onclick="openTrack('${esc(b.svc)}')">📍 Track</button> <button class="pill" onclick="rateBooking(${i})">⭐ Rate</button> <button class="pill" onclick="rebook(${i})">↻ Rebook</button></span></div>`).join(""):"<p class='sub'>No bookings yet. Book a service above.</p>";
+}
+function rebook(i){const b=bookings[i];bookings.push({...b,date:new Date().toISOString().slice(0,10),status:"Confirmed"});save();renderBookings();toast("↻ Rebooked: "+b.svc+" (demo).");}
+function rateBooking(i){const r=prompt("Rate this service (1–5 stars):","5");if(r){bookings[i].status="Rated "+r+"★";save();renderBookings();points+=20;save();renderCart();toast("⭐ Thanks! +20 loyalty points.");}}
+function aiMatch(){
+  const job=($("aiJob").value||"home service").trim(), budget=parseInt($("aiBudget").value||"1500",10)||1500;
+  const scored=PROS.map((p,i)=>{const rating=p.r*20, priceScore=Math.max(0,100-Math.abs(p.price-budget)/10), distScore=Math.max(0,100-p.dist*12);return {p,i,score:Math.round(rating*0.5+priceScore*0.3+distScore*0.2)};}).sort((a,b)=>b.score-a.score).slice(0,3);
+  $("aiOut").innerHTML="<h3>Best matches for “"+esc(job)+"”</h3>"+scored.map((x,k)=>`<div class="kv"><span><b>${k+1}. ${esc(x.p.n)}</b> — ${esc(x.p.skill)} • ★ ${x.p.r} (${x.p.rev}) • ${x.p.dist} km • from ${inr(x.p.price)}</span><b>${x.score}% match ${k===0?"🏆":""}</b></div>`).join("")+`<div class="row"><button class="btn p" onclick="bookPro(${scored[0].i})">Book top match — ${esc(scored[0].p.n)}</button></div>`;
+}
+function estimate(){
+  const job=($("aiJob").value||"home service").trim();
+  const base=SERVICES.filter(s=>s.name.toLowerCase().includes(job.split(" ")[0].toLowerCase()));
+  const lo=base.length?Math.min(...base.map(s=>s.price)):199, hi=base.length?Math.max(...base.map(s=>s.price)):999;
+  $("estOut").innerHTML=`<div class="note">💰 <b>Instant estimate for “${esc(job)}”:</b> ${inr(lo)} – ${inr(hi)} (fixed price, no hidden charges — demo estimate).</div>`;
+}
+function toggleFav(i){const k=favs.indexOf(i);if(k>=0)favs.splice(k,1);else favs.push(i);save();renderPros();toast(favs.includes(i)?"♥ Saved to favourites.":"Removed from favourites.");}
+function joinPlus(){plus=true;save();$("plusState").textContent="✅ Plus active — 15% off, free emergency visits, double points (demo).";renderCart();toast("⭐ Welcome to Handy Hire Plus (demo)!");}
+function showView(v){
+  $("viewBookings").style.display=v==="bookings"?"block":"none";
+  $("viewWorker").style.display=v==="worker"?"block":"none";
+  if(v==="bookings")renderBookings();
+  if(v==="worker"){$("workerOut").innerHTML=`<div class="kv"><span>Today's jobs</span><b>4 jobs</b></div><div class="kv"><span>Earnings today</span><b>₹2,340</b></div><div class="kv"><span>Earnings this week</span><b>₹12,850</b></div><div class="kv"><span>Rating</span><b>★ 4.8 (312 reviews)</b></div><div class="kv"><span>Next job</span><b>AC Service — 11:00 AM, 1.2 km away</b></div><p class="sub" style="margin-top:10px">Demo worker dashboard. <button class="btn o" onclick="toast('👷 Worker sign-up (demo) — profile created.')">Join as a Worker</button></p>`;}
+  if(v==="bookings"||v==="worker"){const el=document.getElementById(v==="bookings"?"viewBookings":"viewWorker");if(el&&el.scrollIntoView)el.scrollIntoView({behavior:"smooth"});}
+}
+function openTrack(svc){trackPct=12;$("trackWho").textContent="Tracking: "+(svc||"your professional")+" — demo simulation.";$("trackBar").style.width="12%";$("trackDist").textContent="2.4 km";$("trackEta").textContent="18 min";$("trackStatus").textContent="Professional is on the way";$("trackModal").classList.add("open");}
+function advanceTrack(){trackPct=Math.min(100,trackPct+22);$("trackBar").style.width=trackPct+"%";const d=Math.max(0,(2.4*(100-trackPct)/100)).toFixed(1);$("trackDist").textContent=d+" km";$("trackEta").textContent=Math.max(0,Math.round(18*(100-trackPct)/100))+" min";$("trackStatus").textContent=trackPct>=100?"✅ Professional has arrived!":"Professional is on the way";if(trackPct>=100)toast("✅ Your professional has arrived (demo).");}
+function openChat(){$("chatModal").classList.add("open");const b=$("chatBox");if(!b.dataset.init){b.dataset.init="1";b.innerHTML=`<div class="msg them">Hi! I'm your Handy Hire professional. How can I help? 👋</div><div class="msg them">I can come at your booked slot. Shall I bring extra fittings?</div>`;}}
+function sendChat(){const v=$("chatIn").value.trim();if(!v)return;const b=$("chatBox");b.innerHTML+=`<div class="msg me">${esc(v)}</div>`;$("chatIn").value="";setTimeout(()=>{b.innerHTML+=`<div class="msg them">Got it — noted! I'll confirm once I reach. (demo reply)</div>`;b.scrollTop=b.scrollHeight;},600);b.scrollTop=b.scrollHeight;}
+function closeModal(id){$(id).classList.remove("open");}
+document.addEventListener("DOMContentLoaded",()=>{
+  $("bkSvc").innerHTML=SERVICES.map(s=>`<option>${esc(s.name)}</option>`).join("");
+  $("bkDate").value=new Date().toISOString().slice(0,10);
+  renderCats();renderServices();renderPros();renderCart();renderBookings();
+  if(plus)$("plusState").textContent="✅ Plus active (demo).";
+});
+</script>
+</body>
+</html>
